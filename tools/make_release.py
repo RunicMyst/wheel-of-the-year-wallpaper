@@ -28,7 +28,7 @@ MONTHS = ["January", "February", "March", "April", "May", "June", "July", "Augus
           "October", "November", "December"]
 # every module the wallpaper needs at run time (checked below, so a new one can't be forgotten)
 RUNTIME = ["__init__.py", "__main__.py", "astro.py", "calendar.py", "compose.py", "config.py",
-           "desktop.py", "folders.py", "location.py", "wheel.py"]
+           "desktop.py", "folders.py", "location.py", "moonlight.py", "wheel.py"]
 SLOTS = ["Samhain-Yule", "Yule-Imbolc", "Ostara-Beltane", "Litha-Lughnasadh"]
 PY_SERIES = "3.13"
 PICS = {".jpg", ".jpeg", ".png", ".webp"}
