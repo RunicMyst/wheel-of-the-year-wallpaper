@@ -131,6 +131,14 @@ carries on, and writes a note in build\log.txt saying what it didn't understand.
                    Ring colours and how strongly today's segments light up
   dim, text_dim, moon_dim, wheel_height
                    Sizes, and how strongly everything that isn't current is dimmed
+  moon_light       "icons" (default) draws today's moon as one of four stock pictures,
+                   which changes about once a week. "real" instead lights the full moon
+                   picture from where the moon actually is, so the shadow creeps across it
+                   a little each day, and the moon in the panel matches the one on the
+                   wheel. Near full moon and near new moon it barely changes from one day
+                   to the next - that is the moon itself, not a fault.
+  moon_shadow      How visible the unlit part is with moon_light = "real". 0 hides it,
+                   1 makes it as bright as the lit part.
 
 
 SOUTH OF THE EQUATOR

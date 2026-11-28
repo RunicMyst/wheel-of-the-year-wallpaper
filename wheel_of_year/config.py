@@ -36,6 +36,10 @@ DEFAULTS = {
         "highlight_strength": 0.4,
         "dim": 0.55, "text_dim": 0.55, "wedge_dim": 0.6,
         "moon_dim": 0.4, "moon_lift": 1.35, "moon_scale": 1.3,
+        # "icons" draws today's moon from one of the four stock photos, which is what the
+        # ring has always done. "real" instead lights the month's full-moon picture from
+        # the moon's actual position, so the shadow creeps across it a little each day.
+        "moon_light": "icons", "moon_shadow": 0.1,
         "photo_brightness": 0.9, "wheel_side_shade": 0.8,
     },
     "screen": {"width": "auto", "height": "auto"},
@@ -51,11 +55,13 @@ CHOICES = {
     ("panel", "countdown_style"): ["days", "date", "both"],
     ("look", "hemisphere"): ["auto", "north", "south"],
     ("look", "wheel_side"): ["auto", "left", "right"],
+    ("look", "moon_light"): ["icons", "real"],
 }
 RANGES = {  # numbers that must stay sensible
     ("look", "wheel_height"): (0.3, 1.0), ("look", "dim"): (0, 2), ("look", "text_dim"): (0, 1),
     ("look", "wedge_dim"): (0, 2), ("look", "moon_dim"): (0, 2), ("look", "moon_lift"): (0.2, 4),
-    ("look", "moon_scale"): (0.5, 3), ("look", "photo_brightness"): (0.1, 2),
+    ("look", "moon_scale"): (0.5, 3), ("look", "moon_shadow"): (0, 1),
+    ("look", "photo_brightness"): (0.1, 2),
     ("look", "wheel_side_shade"): (0, 1), ("look", "highlight_strength"): (0, 1),
     ("location", "latitude"): (-90, 90), ("location", "longitude"): (-180, 180),
     ("output", "keep"): (1, 100),

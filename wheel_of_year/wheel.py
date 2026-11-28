@@ -10,6 +10,7 @@ import json
 from PIL import Image, ImageChops, ImageDraw, ImageOps
 
 from .compose import open_photo
+from .moonlight import brightness, phase_moon
 
 # Lit versions of the original fills
 LIGHT = {"#1a1a1a": "#4a4a4a", "#4d4d4d": "#8c8c8c", "#5a2ca0": "#8f5fe0",
@@ -26,13 +27,6 @@ def darker(h, f):
 
 def lighter(h, f):
     return tuple(int(v + (255 - v) * f) for v in _rgb(h))
-
-
-def brightness(im, f):
-    """Scale an RGBA image's colour (not its transparency) by f."""
-    r, g, b, a = im.split()
-    r, g, b = (c.point(lambda v: min(255, int(v * f))) for c in (r, g, b))
-    return Image.merge("RGBA", (r, g, b, a))
 
 
 def fade(im, opacity):
@@ -56,7 +50,6 @@ def slot_symbol(canvas_size, mask, x, y, angle, pic, dim):
     layer = layer.rotate(-angle, Image.BICUBIC)
     layer.putalpha(ImageChops.multiply(layer.getchannel("A"), full))
     return brightness(layer, dim)
-
 
 def render(assets, st, cfg, wedge_art, centre_art, slot_art=None):
     """Return the wheel as a transparent RGBA image (about 2300 px across)."""
@@ -153,12 +146,26 @@ def render(assets, st, cfg, wedge_art, centre_art, slot_art=None):
     # 5. moons: today's one brighter and bigger (drawn last so it sits on top)
     today = f"{st.month}:{st.moon_icon}"
     moons = [l for l in layers if l["kind"] == "moon"]
+    # With moon_light = "real", today's moon is lit from its actual elongation rather than
+    # taking whichever of the four stock photos is nearest. It keeps the slot the icon chose,
+    # so the ring itself is unchanged - only the highlighted moon is drawn differently.
+    full = next((l for l in moons if l["key"] == f"{st.month}:FM"), None)
     for L in sorted(moons, key=lambda l: l["key"] == today):
         im = load(L).convert("RGBA")
         if L["key"] == today:
-            s = look["moon_scale"]
-            big = brightness(im, look["moon_lift"]).resize((round(im.width * s), round(im.height * s)), Image.LANCZOS)
-            canvas.alpha_composite(big, (L["x"] - (big.width - im.width) // 2, L["y"] - (big.height - im.height) // 2))
+            if look.get("moon_light") == "real" and full is not None:
+                lit = phase_moon(load(full).convert("RGBA"), st.moon_elongation,
+                                 look["moon_lift"], look["moon_shadow"], south)
+                # The full-moon picture for this month can be a pixel off the slot we are
+                # drawing into, so match it: that keeps the moon in exactly the spot the
+                # four-picture version puts it.
+                im = lit if lit.size == im.size else lit.resize(im.size, Image.LANCZOS)
+            else:
+                im = brightness(im, look["moon_lift"])
+            f = look["moon_scale"]
+            big = im.resize((round(im.width * f), round(im.height * f)), Image.LANCZOS)
+            canvas.alpha_composite(big, (L["x"] - (big.width - im.width) // 2,
+                                         L["y"] - (big.height - im.height) // 2))
         else:
             canvas.alpha_composite(brightness(im, look["moon_dim"]), (L["x"], L["y"]))
     return canvas

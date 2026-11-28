@@ -104,6 +104,8 @@ appears in `build/log.txt`.
 | `wheel_side` | `"auto"`, `"left"` or `"right"` |
 | `norse_ring`, `almanac_ring`, `zodiac_ring`, `sabbat_ring`, `highlight_strength` | Ring colours and how strongly today's segments light up |
 | `dim`, `text_dim`, `moon_dim`, `wheel_height` | Sizes and how strongly the rest is dimmed |
+| `moon_light` | `"icons"` (default) draws today's moon as one of four stock pictures, which changes about once a week. `"real"` lights the full-moon picture from where the moon actually is, so the shadow creeps across it a little each day, and the panel's moon matches the wheel's. Near full moon and near new moon it barely changes from one day to the next — that is the moon, not a fault |
+| `moon_shadow` | How visible the unlit part is with `moon_light = "real"`. `0` hides it, `1` makes it as bright as the lit part |
 
 ### South of the equator
 

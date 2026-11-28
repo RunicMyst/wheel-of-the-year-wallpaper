@@ -3,6 +3,38 @@
 Newest first. Version numbers appear in the zip name, at the top of the README, and on every
 line of `build/log.txt`, so you can always tell which copy someone is running.
 
+## 1.2.0-test — not released
+
+Running on ODIN only, to be looked at for a couple of weeks before it goes out. **This version
+has not been published**: if you are reading this in a downloaded copy, something has gone wrong.
+
+- **New setting `moon_light`.** Left alone (`"icons"`) nothing changes at all: today's moon is
+  drawn as one of four stock pictures, as it always has been, and each one is held for about a
+  week before the next takes over. Set to `"real"` and today's moon is instead lit from where
+  the moon actually is, so the shadow creeps across it a little each day. The moon in the
+  information panel follows the same setting, so the two can never disagree.
+
+  Near full moon and near new moon it barely changes from one day to the next. That is the moon
+  itself and not a fault — nobody can tell a real moon apart two days either side of full.
+
+  It is built from the full-moon picture rather than the four separate ones, which is the more
+  truthful way round: the moon always turns the same face to us, so a real crescent shows the
+  same craters as the full moon, just mostly unlit.
+
+- **New setting `moon_shadow`** — how visible the unlit part is, from `0` for invisible up to
+  `1`. The default `0.1` leaves the dark side faintly there, the way earthshine looks.
+
+- **Southern hemisphere is handled.** The moon is seen upside down south of the equator, so the
+  shadow falls on the other side. Checked as an exact mirror at every stage of the cycle.
+
+- As always, a new setting does not appear in a config file that already exists. Both are listed
+  in `config.default.toml` and in the README, and leaving them out keeps the old behaviour.
+
+- **Known and not fixed here:** the top of the moon looks slightly flat where it meets the sky.
+  That is the wheel's moon pictures being only 86 pixels across and today's being enlarged, and
+  it shows the same with `moon_light = "icons"` — measured at 32 pixels of flat against 28 with
+  `"real"`. It is an artwork question and belongs in its own change.
+
 ## 1.1.3 — 22 November 2026
 
 Windows only, and Uninstall again. Nothing about the wallpaper changed; Linux is unaffected

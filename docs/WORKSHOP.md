@@ -47,6 +47,7 @@ Each folder has its own README. Colours, sizes and dimming live in `config.toml`
 - `wheel_of_year/calendar.py` — what is active on a given day
 - `wheel_of_year/wheel.py` — draws the wheel with spotlight highlighting and art (Pillow only)
 - `wheel_of_year/compose.py` — background, wheel placement, info panel
+- `wheel_of_year/moonlight.py` — lights the moon from its real elongation for `moon_light = "real"`. Its own file because both `wheel.py` and `compose.py` draw a moon, and `wheel.py` already imports from `compose.py`
 - `wheel_of_year/desktop.py` — screen size, taskbar space, wallpaper + lock screen (Windows, KDE, GNOME)
 - `tools/build_assets.py` (+ `svgmap.py`, `inkscape.py`) — cuts the SVG into the layers in `assets/wheel/`
 - `tools/make_release.py` — assembles `releases/`

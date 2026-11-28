@@ -233,9 +233,22 @@ def info_panel(st, scale, cfg, place):
     p = Image.new("RGBA", (width, height), (0, 0, 0, 0)); d = ImageDraw.Draw(p)
     d.rounded_rectangle([0, 0, width - 1, height - 1], s(12), fill=(10, 8, 14, 185),
                         outline=colours["border"], width=max(1, s(1)))
-    icon_file = {"NM": "NewMoon.png", "WX": "WaxingMoon.png", "FM": "FullMoon.png", "WN": "WanningMoon.png"}[st.moon_icon]
-    p.alpha_composite(Image.open(FONTS.parent / "moons" / icon_file).convert("RGBA").resize((icon, icon), Image.LANCZOS),
-                      (pad, icon_top))
+    # The panel's moon follows the same rule as the one on the wheel: normally one of the four
+    # stock pictures, but with moon_light = "real" the full moon is lit from where the moon
+    # actually is, so the panel and the wheel never disagree with each other.
+    look = cfg["look"]
+    if look.get("moon_light") == "real":
+        from .moonlight import phase_moon
+        moon = Image.open(FONTS.parent / "moons" / "FullMoon.png").convert("RGBA")
+        moon = moon.resize((icon, icon), Image.LANCZOS)
+        moon = phase_moon(moon, st.moon_elongation, 1.0, look["moon_shadow"],
+                          st.hemisphere == "south")
+    else:
+        icon_file = {"NM": "NewMoon.png", "WX": "WaxingMoon.png",
+                     "FM": "FullMoon.png", "WN": "WanningMoon.png"}[st.moon_icon]
+        moon = Image.open(FONTS.parent / "moons" / icon_file).convert("RGBA").resize(
+            (icon, icon), Image.LANCZOS)
+    p.alpha_composite(moon, (pad, icon_top))
     if rule_y:
         d.line([(pad, rule_y), (width - pad, rule_y)], fill=colours["rule"], width=max(1, s(1)))
     for x, yy, text, k in rows:
