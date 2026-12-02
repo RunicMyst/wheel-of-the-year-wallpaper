@@ -6,6 +6,7 @@ Sabbat ring instead lights only on the days a Sabbat is actually kept. Today's m
 and enlarged, the other moons darkened. Wedge art and centre art are cropped into their shapes.
 """
 import json
+import math
 
 from PIL import Image, ImageChops, ImageDraw, ImageOps
 
@@ -146,6 +147,18 @@ def render(assets, st, cfg, wedge_art, centre_art, slot_art=None):
     # 5. moons: today's one brighter and bigger (drawn last so it sits on top)
     today = f"{st.month}:{st.moon_icon}"
     moons = [l for l in layers if l["kind"] == "moon"]
+    # The moon ring runs right to the edge of the picture, so today's moon - which is drawn
+    # bigger than its slot - would be sliced off square by that edge at the top, the bottom and
+    # the two sides. Eight of the forty-eight slots sit close enough for it to happen. Give the
+    # picture a margin wide enough for the overhang and tell compose.py how much, so the wheel
+    # is still laid out at exactly the size it was: only the empty border around it changes.
+    pad = max(0, math.ceil(max((l["w"] for l in moons), default=0)
+                           * (look["moon_scale"] - 1) / 2) + 1) if moons else 0
+    if pad:
+        grown = Image.new("RGBA", (canvas.width + 2 * pad, canvas.height + 2 * pad), (0, 0, 0, 0))
+        grown.alpha_composite(canvas, (pad, pad))
+        canvas = grown
+    canvas.info["wheel_pad"] = pad
     # With moon_light = "real", today's moon is lit from its actual elongation rather than
     # taking whichever of the four stock photos is nearest. It keeps the slot the icon chose,
     # so the ring itself is unchanged - only the highlighted moon is drawn differently.
@@ -164,8 +177,8 @@ def render(assets, st, cfg, wedge_art, centre_art, slot_art=None):
                 im = brightness(im, look["moon_lift"])
             f = look["moon_scale"]
             big = im.resize((round(im.width * f), round(im.height * f)), Image.LANCZOS)
-            canvas.alpha_composite(big, (L["x"] - (big.width - im.width) // 2,
-                                         L["y"] - (big.height - im.height) // 2))
+            canvas.alpha_composite(big, (pad + L["x"] - (big.width - im.width) // 2,
+                                         pad + L["y"] - (big.height - im.height) // 2))
         else:
-            canvas.alpha_composite(brightness(im, look["moon_dim"]), (L["x"], L["y"]))
+            canvas.alpha_composite(brightness(im, look["moon_dim"]), (pad + L["x"], pad + L["y"]))
     return canvas

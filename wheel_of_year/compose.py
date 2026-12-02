@@ -264,8 +264,19 @@ def compose(photo_path, wheel_png, st, cfg, edges=None, place=None):
     side = choose_side(photo_path, photo, cfg["look"]["wheel_side"])
     out = background(photo, W, H, side, cfg).convert("RGBA")
 
-    wh = int(H * cfg["look"]["wheel_height"])
-    wheel = wheel_png.resize((int(wheel_png.width * wh / wheel_png.height), wh), Image.LANCZOS)
+    # wheel.py leaves a margin around the wheel so today's enlarged moon is not sliced off by
+    # the edge of the picture. wheel_height still means the wheel itself: the margin is extra,
+    # outside it, so the wheel never shrinks to make room. Resizing from the wheel's own box
+    # rather than the whole picture keeps it landing on exactly the pixels it always did.
+    wpad = wheel_png.info.get("wheel_pad", 0)
+    cw, ch = wheel_png.width - 2 * wpad, wheel_png.height - 2 * wpad
+    wh = int(H * cfg["look"]["wheel_height"])      # the wheel itself, as it has always been
+    ww = int(cw * wh / ch)
+    kx, ky = cw / ww, ch / wh                      # wheel pixels per screen pixel
+    m = int(wpad / ky) if wpad else 0              # the margin, in screen pixels
+    wheel = wheel_png.resize(
+        (ww + 2 * m, wh + 2 * m), Image.LANCZOS,
+        box=(wpad - m * kx, wpad - m * ky, wpad + cw + m * kx, wpad + ch + m * ky))
     R = wh / 2
     panel = info_panel(st, scale, cfg, place)
     margin, gap = int(28 * scale), int(70 * scale)

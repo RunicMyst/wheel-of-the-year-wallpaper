@@ -39,9 +39,11 @@ def check(name, ok, detail=""):
         fails.append(name)
 
 
-def render(cfg0, day, light, hemi="north"):
+def render(cfg0, day, light, hemi="north", scale=None):
     cfg = copy.deepcopy(cfg0)
     cfg["look"]["moon_light"] = light
+    if scale is not None:
+        cfg["look"]["moon_scale"] = scale
     st = calendar.state_for(day, hemisphere=hemi, festival_days=cfg["festival_days"])
     notes = []
     img = wheel.render(ASSETS, st, cfg,
@@ -115,8 +117,48 @@ def main():
         ok &= ImageChops.difference(p1.convert("RGB"), p2.convert("RGB")).getbbox() is not None
     check("the panel moon changes with moon_light", ok)
 
+    print("\n6. today's moon must not be cut off by the edge of the picture")
+    # The moon ring runs right to the rim of the wheel, and today's moon is drawn bigger than
+    # its slot, so at eight of the forty-eight slots it hung over the edge and was sliced off
+    # square. Bruce spotted it as "a flat spot on top of the full moon". Everything here is
+    # measured on a real render, so removing the margin from wheel.py makes these fail.
+    bad, worst, moon_img = 0, None, None
+    for scale in (1.0, 1.3, 2.0, 3.0):
+        img, _, _ = render(cfg0, date(2026, 11, 27), "real", scale=scale)
+        if scale == 1.3:
+            moon_img = img
+        pad = img.info.get("wheel_pad", 0)
+        for L in MOONS:
+            bw, bh = round(L["w"] * scale), round(L["h"] * scale)
+            x = pad + L["x"] - (bw - L["w"]) // 2
+            y = pad + L["y"] - (bh - L["h"]) // 2
+            over = max(-x, -y, x + bw - img.width, y + bh - img.height)
+            if over > 0:
+                bad += 1
+                if worst is None or over > worst[0]:
+                    worst = (over, L["key"], scale)
+    check("no slot is cut off, at any moon_scale", bad == 0,
+          f"{bad} slots cut, worst {worst[1]} by {worst[0]} px at scale {worst[2]}"
+          if worst else "all 48 slots clear, scale 1.0 to 3.0")
+
+    # and the shape itself: a round moon comes to a point, so its topmost row is a sliver.
+    # A moon cut off by the edge of the picture starts out most of a diameter wide.
+    for light in ("icons", "real"):
+        img, st, cfg = render(cfg0, date(2026, 11, 27), light)
+        pad = img.info.get("wheel_pad", 0)
+        L = next(l for l in MOONS if l["key"] == f"{st.month}:{st.moon_icon}")
+        f = cfg["look"]["moon_scale"]
+        bw, bh = round(L["w"] * f), round(L["h"] * f)
+        x, y = pad + L["x"] - (bw - L["w"]) // 2, pad + L["y"] - (bh - L["h"]) // 2
+        a = img.crop((max(x, 0), max(y, 0), min(x + bw, img.width),
+                      min(y + bh, img.height))).getchannel("A")
+        on = [i for i in range(a.width) if a.getpixel((i, 0)) > 40]
+        top = (on[-1] - on[0] + 1) if on else 0
+        check(f"the {light} moon has a round top, not a straight cut", top < bw * 0.4,
+              f"its first row is {top} px wide out of {bw}")
+
     if args.slow:
-        print("\n6. a whole year, both hemispheres, must not crash")
+        print("\n7. a whole year, both hemispheres, must not crash")
         crash = None
         d = date(2027, 1, 1)
         for i in range(365):
@@ -130,7 +172,7 @@ def main():
                 break
         check("730 renders without a crash", crash is None, crash or "")
     else:
-        print("\n6. skipped the year of renders (pass --slow to include it)")
+        print("\n7. skipped the year of renders (pass --slow to include it)")
 
     print()
     if fails:

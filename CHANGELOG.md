@@ -30,10 +30,20 @@ has not been published**: if you are reading this in a downloaded copy, somethin
 - As always, a new setting does not appear in a config file that already exists. Both are listed
   in `config.default.toml` and in the README, and leaving them out keeps the old behaviour.
 
-- **Known and not fixed here:** the top of the moon looks slightly flat where it meets the sky.
-  That is the wheel's moon pictures being only 86 pixels across and today's being enlarged, and
-  it shows the same with `moon_light = "icons"` — measured at 32 pixels of flat against 28 with
-  `"real"`. It is an artwork question and belongs in its own change.
+- **Fixed: today's moon was being sliced off square at the edge of the wheel.** Today's moon is
+  drawn larger than the slot it sits in, and the ring of moons runs right to the rim of the
+  wheel, so at eight of the forty-eight slots the enlarged moon hung over the edge of the
+  picture and the overhang was simply thrown away — a straight cut instead of a round rim, up to
+  13 pixels deep. On 27 November 2026 it took 66 pixels off the top of a 112-pixel moon.
+
+  **This is not new in this version** and it is not caused by `moon_light`: it has been there
+  since today's moon was first enlarged, and it shows exactly the same with the stock pictures.
+  The wheel is now drawn with a margin wide enough for the overhang, and that margin is extra
+  space outside the wheel rather than taken out of it, so the wheel is still laid out at exactly
+  the size and place it always was — checked pixel by pixel against the old code.
+
+  The eight slots are the ones at the very top, bottom, left and right of the ring: for a full
+  moon those fall in November, February, May and August.
 
 ## 1.1.3 — 22 November 2026
 
