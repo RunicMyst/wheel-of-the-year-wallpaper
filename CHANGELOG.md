@@ -3,10 +3,7 @@
 Newest first. Version numbers appear in the zip name, at the top of the README, and on every
 line of `build/log.txt`, so you can always tell which copy someone is running.
 
-## 1.2.0-test — not released
-
-Running on ODIN only, to be looked at for a couple of weeks before it goes out. **This version
-has not been published**: if you are reading this in a downloaded copy, something has gone wrong.
+## 1.2.0 — 8 December 2026
 
 - **New setting `moon_light`.** Left alone (`"icons"`) nothing changes at all: today's moon is
   drawn as one of four stock pictures, as it always has been, and each one is held for about a
