@@ -27,8 +27,9 @@ SABBATS = ["Samhain", "Yule", "Imbolc", "Ostara", "Beltane", "Litha", "Lughnasad
 MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September",
           "October", "November", "December"]
 # every module the wallpaper needs at run time (checked below, so a new one can't be forgotten)
-RUNTIME = ["__init__.py", "__main__.py", "astro.py", "calendar.py", "compose.py", "config.py",
-           "desktop.py", "folders.py", "location.py", "moonlight.py", "wheel.py"]
+RUNTIME = ["__init__.py", "__main__.py", "app_ui.py", "astro.py", "calendar.py", "compose.py",
+           "config.py", "configedit.py", "desktop.py", "folders.py", "location.py",
+           "moonlight.py", "settings_ui.py", "theme.py", "wheel.py"]
 SLOTS = ["Samhain-Yule", "Yule-Imbolc", "Ostara-Beltane", "Litha-Lughnasadh"]
 PY_SERIES = "3.13"
 PICS = {".jpg", ".jpeg", ".png", ".webp"}
@@ -69,6 +70,8 @@ def copy_app(dest):
         shutil.copy2(ROOT / "wheel_of_year" / f, app / "wheel_of_year" / f)
     shutil.copytree(ROOT / "assets", app / "assets")
     shutil.copy2(ROOT / "wheel-of-the-year.py", app / "wheel-of-the-year.py")
+    shutil.copy2(ROOT / "settings.py", app / "settings.py")
+    shutil.copy2(ROOT / "app.py", app / "app.py")
 
 
 def user_folders(dest, windows, with_photos):

@@ -16,7 +16,7 @@ rm_ours() { local f; for f in "$@"; do [[ -L "$f" || -f "$f" ]] && rm -f "$f"; d
 
 if [[ "${1:-}" == "--remove" ]]; then
     systemctl --user disable --now "$NAME.timer" 2>/dev/null || true
-    rm_ours "$UNIT_DIR/$NAME.service" "$UNIT_DIR/$NAME.timer" "$DIR/Settings.desktop" "$DIR/Update Now.desktop" "$DIR/Pictures.desktop"
+    rm_ours "$UNIT_DIR/$NAME.service" "$UNIT_DIR/$NAME.timer" "$DIR/Wheel of the Year.desktop" "$DIR/Settings.desktop" "$DIR/Update Now.desktop" "$DIR/Pictures.desktop"
     # Only the links we made, by name - anything of the user's own in there is left alone, and
     # the folder itself only goes if that leaves it empty.
     rm_ours "$SHORTCUTS/Settings.desktop" "$SHORTCUTS/Update Wallpaper Now.desktop" \
@@ -77,13 +77,31 @@ Persistent=true
 [Install]
 WantedBy=timers.target
 UNIT
+# The app itself: one window for the wallpaper, its pictures and its settings. It sits in the
+# system tray while it is open. It does NOT draw the wallpaper on a schedule - the timer above
+# does that, whether or not this has ever been opened.
+cat > "$DIR/Wheel of the Year.desktop" <<LAUNCH
+[Desktop Entry]
+Type=Application
+Name=Wheel of the Year
+Comment=The wallpaper, its pictures and its settings
+Exec=/usr/bin/env python3 "$DIR/app/app.py"
+Icon=$DIR/app/assets/icons/settings.png
+Terminal=false
+StartupNotify=true
+Categories=Graphics;Utility;
+LAUNCH
+chmod +x "$DIR/Wheel of the Year.desktop"
+
 # A Settings launcher with a gear icon, so nobody has to know what opens a .toml file.
+# It opens the Settings window; without PyQt6 installed that window says so and falls back to
+# opening config.toml in a text editor, so this shortcut always does something useful.
 cat > "$DIR/Settings.desktop" <<LAUNCH
 [Desktop Entry]
 Type=Application
 Name=Settings (Wheel of the Year)
-Comment=Open config.toml to change how the wallpaper looks
-Exec=xdg-open "$DIR/config.toml"
+Comment=Change how the wallpaper looks
+Exec=/usr/bin/env python3 "$DIR/app/settings.py"
 Icon=$DIR/app/assets/icons/settings.png
 Terminal=false
 Categories=Settings;

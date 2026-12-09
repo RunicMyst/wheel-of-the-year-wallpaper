@@ -24,6 +24,32 @@ published**: if you are reading this in a downloaded copy, something has gone wr
 
   Name the folder `December` or `12-December`, in any capitalisation — whichever you reach for.
 
+- **There is an app now.** A desktop icon opens one window with three pages, and it sits in the
+  system tray while it is open.
+
+  **Today** shows the wallpaper that is on the screen, what it chose and why, when the next
+  automatic redraw is due, and a button to redraw straight away.
+
+  **Pictures** lists every folder and how full it is — and, more to the point, works out which
+  days of the year ahead have no picture at all and would draw plain black. An empty January
+  that falls back to Yule is marked as exactly that, not as a fault.
+
+  **Settings** is config.toml with dropdowns, sliders and colour pickers instead of quotation
+  marks. The help under each control is that setting's own comment, read from
+  `config.default.toml` as the window opens, so the file and the window can never disagree
+  about what something does. **Apply** saves and redraws there and then.
+
+  Saving changes only the lines it has to: comments, blank lines and the column the comments
+  are lined up in all survive, and hand-editing the file still works exactly as before. A
+  setting your file has never had arrives with its explanation beside it. Opening the window
+  and saving without touching a control leaves the file byte for byte as it was.
+
+  It needs PyQt6 (`sudo apt install python3-pyqt6`). Without it the icon says so and opens the
+  text file instead. **The wallpaper does not need any of this**: the daily redraw is still the
+  timer's job and keeps working whether the app is installed, opened or closed.
+
+- **The look is Iron and Ember**, the same theme Seiðr 3D uses, so the two look like a pair.
+
 - **The log now says which folder the background came from**, e.g. `background: 12-December/snow.jpg`
   instead of `background: snow.jpg`, so you can tell at a glance which rule won today.
 
