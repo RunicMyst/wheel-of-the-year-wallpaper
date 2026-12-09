@@ -34,6 +34,7 @@ Everything is driven by folders — add or delete pictures, nothing else to chan
 
 | Folder | What it does |
 |---|---|
+| `backgrounds/<Month>/` | Background photos for a calendar month — wins over the Sabbat folder |
 | `backgrounds/<Sabbat>/` | Background photos for each Sabbat (a different one each day) |
 | `wedges/01-January` … `12-December` | Art for the 12 large inner wedges |
 | `sabbat-ring/<A-B>/` | Symbols for the four unnamed Sabbat-ring slots |

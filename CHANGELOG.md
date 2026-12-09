@@ -3,6 +3,30 @@
 Newest first. Version numbers appear in the zip name, at the top of the README, and on every
 line of `build/log.txt`, so you can always tell which copy someone is running.
 
+## 1.3.0-test — not released
+
+Running on ODIN and ᚦᛟᚱ only, to be looked at before it goes out. **This version has not been
+published**: if you are reading this in a downloaded copy, something has gone wrong.
+
+- **Backgrounds can now follow the months, not only the Sabbats.** `backgrounds/` gains a folder
+  for each month alongside the Sabbat ones. Put photos in `12-December` and December's background
+  comes from there; leave it empty and the Sabbat folder is used exactly as before.
+
+  A Sabbat can run for seven weeks. Samhain begins on 31 October and does not end until Yule on
+  21 December, so the first three weeks of December showed Samhain photos. Three of the eight
+  Sabbats run past fifty days. A month folder gives a shorter stretch, and lets the two kinds of
+  photo live apart — a Samhain altar belongs to the Sabbat, snow belongs to December.
+
+  **Nothing changes for anyone who ignores this.** The month folders ship empty, an empty folder
+  is skipped, and the order is month, then Sabbat, then `Any`. Checked by replaying 400
+  consecutive days against the old rule written out longhand: with no month folders filled, every
+  single day picks the same photo it always did.
+
+  Name the folder `December` or `12-December`, in any capitalisation — whichever you reach for.
+
+- **The log now says which folder the background came from**, e.g. `background: 12-December/snow.jpg`
+  instead of `background: snow.jpg`, so you can tell at a glance which rule won today.
+
 ## 1.2.0 — 8 December 2026
 
 - **New setting `moon_light`.** Left alone (`"icons"`) nothing changes at all: today's moon is

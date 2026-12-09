@@ -48,7 +48,7 @@ def render(cfg0, day, light, hemi="north", scale=None):
     notes = []
     img = wheel.render(ASSETS, st, cfg,
                        folders.wedge_art(ROOT / "wedges", st.day, notes),
-                       folders.pick(ROOT / "center", st.day, notes=notes),
+                       folders.pick(st.day, ROOT / "center", notes=notes),
                        folders.slot_art(ROOT / "sabbat-ring", st.day, notes))
     return img, st, cfg
 

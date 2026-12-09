@@ -43,8 +43,9 @@ in a text file — no code, no rebuilding:
 
 | Folder | What goes in it |
 |---|---|
-| `backgrounds/<Sabbat>/` | The photo behind the wheel, one folder per Sabbat. Every picture is used, a different one each day. Empty = black. |
-| `backgrounds/Any/` | Photos used whenever a Sabbat's own folder is empty |
+| `backgrounds/<Month>/` | The photo behind the wheel. Named `December` or `12-December`. Wins over the Sabbat folder when it has pictures in it; leave it empty and nothing changes. |
+| `backgrounds/<Sabbat>/` | The same, one folder per Sabbat, used when this month's folder is empty. Every picture is used, a different one each day. |
+| `backgrounds/Any/` | Photos used whenever both of those are empty. All three empty = black. |
 | `wedges/01-January` … `12-December` | A picture for each of the 12 large inner wedges |
 | `sabbat-ring/<A-B>/` | Symbols for the four unnamed slots in the Sabbat ring — runes, a pentacle, whatever suits your path |
 | `center/` | Replaces the Vegvísir in the middle |

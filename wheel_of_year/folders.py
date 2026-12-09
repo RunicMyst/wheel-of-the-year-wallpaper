@@ -1,4 +1,4 @@
-"""User picture folders: backgrounds/<Sabbat>, wedges/NN-<Month>, center/.
+"""User picture folders: backgrounds/<Month> or backgrounds/<Sabbat>, wedges/NN-<Month>, center/.
 
 Every picture in a folder is used, one per day in turn (sorted by file name, so the order is
 stable). Empty or missing folders simply mean "use the default".
@@ -28,18 +28,36 @@ def readable(path):
         return False
 
 
-def pick(folder, day, fallback=None, notes=None):
-    """Today's picture from `folder`, or from `fallback` if that folder is empty.
+def pick(day, *folders, notes=None):
+    """Today's picture from the first of `folders` that has any pictures in it.
 
-    Rotates daily, and quietly steps over any file it can't read (noting it for the log).
+    Give the folders in order of preference: a month folder before the Sabbat folder, say. One
+    that is missing, empty, or passed as None is simply skipped, so a folder nobody has filled
+    costs nothing. Rotates daily, and quietly steps over any file it can't read (noting it for
+    the log).
     """
-    pics = pictures(folder) or (pictures(fallback) if fallback else [])
+    pics = next((p for f in folders if f is not None and (p := pictures(f))), [])
     for i in range(len(pics)):
         choice = pics[(day.toordinal() + i) % len(pics)]
         if readable(choice):
             return choice
         if notes is not None:
             notes.append(f"skipped {choice.name} in {choice.parent.name}: not a picture I can read")
+    return None
+
+
+def month_folder(root, month):
+    """The background folder for an English month name, or None if there isn't one.
+
+    Accepts "December" or "12-December", in any capitalisation, so it matches however someone
+    has named it and matches the wedges/NN-Month convention they have already seen.
+    """
+    if not root.is_dir():
+        return None
+    want = month.lower()
+    for d in sorted(root.iterdir()):
+        if d.is_dir() and re.fullmatch(rf"(\d+-)?{re.escape(want)}", d.name.lower()):
+            return d
     return None
 
 
@@ -55,7 +73,7 @@ def wedge_art(root, day, notes=None):
                 if notes is not None and pictures(d):
                     notes.append(f"ignored the folder {d.name}: wedge folders are named like 10-October")
                 continue
-            if p := pick(d, day, notes=notes):
+            if p := pick(day, d, notes=notes):
                 out[m.group(1).capitalize()] = p
     return out
 
@@ -71,4 +89,4 @@ SLOTS = ["Samhain-Yule", "Yule-Imbolc", "Ostara-Beltane", "Litha-Lughnasadh"]
 
 def slot_art(root, day, notes=None):
     """{slot name: picture} for the four unnamed Sabbat-ring slots (folders sabbat-ring/<A-B>)."""
-    return {s: p for s in SLOTS if (p := pick(root / s, day, notes=notes))}
+    return {s: p for s in SLOTS if (p := pick(day, root / s, notes=notes))}
