@@ -395,7 +395,7 @@ class WheelApp(QMainWindow):
     # ---- the tray ------------------------------------------------------------------------
 
     def icon(self):
-        for name in ("settings.png", "update.png"):
+        for name in ("moon.png", "settings.png"):
             p = self.home / "app" / "assets" / "icons" / name
             if p.exists():
                 return QIcon(str(p))

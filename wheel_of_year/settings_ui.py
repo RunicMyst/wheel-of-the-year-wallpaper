@@ -14,7 +14,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from PyQt6.QtCore import Qt
+from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtGui import QColor, QFont
 from PyQt6.QtWidgets import (QApplication, QCheckBox, QColorDialog, QComboBox, QDoubleSpinBox,
                              QFormLayout, QFrame, QHBoxLayout, QLabel, QMessageBox, QPushButton,
@@ -113,6 +113,8 @@ def unquote(v):
 class ColourButton(QPushButton):
     """A colour, or blank for "leave it as it is painted"."""
 
+    changed = pyqtSignal()
+
     def __init__(self, value=""):
         super().__init__()
         self.setFixedWidth(170)
@@ -120,6 +122,7 @@ class ColourButton(QPushButton):
         self.set_value(value)
 
     def set_value(self, value):
+        was = getattr(self, "_value", None)
         self._value = (value or "").strip()
         if self._value:
             self.setText(f"  {self._value}")
@@ -130,6 +133,8 @@ class ColourButton(QPushButton):
         else:
             self.setText("  As painted")
             self.setStyleSheet("text-align:left; padding:4px;")
+        if was is not None and was != self._value:
+            self.changed.emit()
 
     def value(self):
         return self._value
@@ -150,6 +155,8 @@ class ColourButton(QPushButton):
 
 class AccentBox(QWidget):
     """The panel accent: a named colour, "season", "rotate", or one of your own."""
+
+    changed = pyqtSignal()
 
     CHOICES = [("season", "A colour for each Sabbat"), ("rotate", "A different one each day"),
                ("gold", "Gold"), ("oxblood", "Oxblood"), ("iron", "Iron"), ("bone", "Bone"),
@@ -172,6 +179,8 @@ class AccentBox(QWidget):
         else:
             self.box.setCurrentIndex(max(0, self.box.findData(value or "gold")))
         self.box.currentIndexChanged.connect(self._sync)
+        self.box.currentIndexChanged.connect(self.changed)
+        self.colour.changed.connect(self.changed)
         self._sync()
 
     def _sync(self):
@@ -191,6 +200,8 @@ class NumberBox(QWidget):
     the number is for typing in the one you already know, and for telling someone else what you
     picked. Neither is enough on its own.
     """
+
+    changed = pyqtSignal()
 
     def __init__(self, value, lo, hi, step, places):
         super().__init__()
@@ -212,6 +223,7 @@ class NumberBox(QWidget):
         self._from_spin()
         self.slider.valueChanged.connect(self._from_slider)
         self.spin.valueChanged.connect(self._from_spin)
+        self.spin.valueChanged.connect(self.changed)
         row.addWidget(self.slider, 1)
         row.addWidget(self.spin)
 
@@ -232,6 +244,8 @@ class NumberBox(QWidget):
 class AutoBox(QWidget):
     """"Detect it" or a number — screen width and height."""
 
+    changed = pyqtSignal()
+
     def __init__(self, value):
         super().__init__()
         row = QHBoxLayout(self)
@@ -250,6 +264,8 @@ class AutoBox(QWidget):
         row.addWidget(self.box, 1)
         row.addWidget(self.spin)
         self.box.currentIndexChanged.connect(self._sync)
+        self.box.currentIndexChanged.connect(self.changed)
+        self.spin.valueChanged.connect(self.changed)
         self._sync()
 
     def _sync(self):
@@ -297,15 +313,22 @@ class Settings(QWidget):
         open_file.clicked.connect(self.open_file)
         row.addWidget(open_file)
         row.addStretch(1)
+        self.act = []
         for text, redraw in (("Save", False), ("Apply", True)):
             b = QPushButton(text)
             if redraw:
                 b.setObjectName("primary")   # the one that actually does something visible
             b.setDefault(redraw)
-            b.setToolTip("Save and redraw the wallpaper now" if redraw else "Save, redraw later")
             b.clicked.connect(lambda _, r=redraw: self.save(r))
             row.addWidget(b)
+            self.act.append(b)
         page.addLayout(row)
+
+        # Nothing has been touched yet, so there is nothing to save. Remember what the controls
+        # said at the moment they were filled in, and light the buttons only once they differ.
+        self.baseline = self.collected()
+        self.watch()
+        self.settled()
 
     # ---- building the controls ----------------------------------------------------------
 
@@ -390,6 +413,30 @@ class Settings(QWidget):
         form.addRow("", hint)
         return inner
 
+    # ---- is there anything to save? --------------------------------------------------------
+
+    def watch(self):
+        """Listen to every control, so the buttons can know whether anything has moved."""
+        for _, w in self.fields.values():
+            for signal in ("changed", "currentIndexChanged", "toggled", "valueChanged"):
+                if (s := getattr(w, signal, None)) is not None:
+                    s.connect(self.settled)
+                    break
+
+    def dirty(self):
+        return self.collected() != self.baseline
+
+    def settled(self):
+        """Light Save and Apply only when they would actually do something.
+
+        A lit button that does nothing teaches people to ignore lit buttons. Redrawing without
+        a change is still one click away on the Today page and in the tray menu."""
+        on = self.dirty()
+        for b in self.act:
+            b.setEnabled(on)
+            b.setToolTip(("Save and redraw the wallpaper now" if b.objectName() == "primary"
+                          else "Save, redraw later") if on else "Nothing has changed")
+
     # ---- saving --------------------------------------------------------------------------
 
     def collected(self):
@@ -423,6 +470,9 @@ class Settings(QWidget):
         except OSError as e:
             QMessageBox.critical(self, "Could not save", f"{self.config}\n\n{e}")
             return
+        self.values = configedit.read(self.config)
+        self.baseline = self.collected()
+        self.settled()
         if not redraw:
             QMessageBox.information(self, "Saved", "\n".join(changed) if changed else
                                     "Nothing had changed, so the file was left alone.")
@@ -430,7 +480,6 @@ class Settings(QWidget):
         done = subprocess.run([sys.executable, str(self.home / "app" / "wheel-of-the-year.py")],
                               capture_output=True, text=True)
         if done.returncode == 0:
-            self.values = configedit.read(self.config)
             if self.on_applied:
                 self.on_applied()
             QMessageBox.information(self, "Saved and redrawn",

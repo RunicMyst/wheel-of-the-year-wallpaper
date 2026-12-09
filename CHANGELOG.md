@@ -48,7 +48,14 @@ published**: if you are reading this in a downloaded copy, something has gone wr
   text file instead. **The wallpaper does not need any of this**: the daily redraw is still the
   timer's job and keeps working whether the app is installed, opened or closed.
 
+  Save and Apply stay dark until something has actually changed. Not "until you touch a
+  control" — until the controls say something different from the file. Move a slider and put it
+  back and they go dark again. A lit button that does nothing teaches people to ignore lit
+  buttons.
+
 - **The look is Iron and Ember**, the same theme Seiðr 3D uses, so the two look like a pair.
+  The app's icon is the full moon from the wheel itself — the very picture that
+  `moon_light = "real"` lights to make every phase — rather than a drawing of one.
 
 - **The log now says which folder the background came from**, e.g. `background: 12-December/snow.jpg`
   instead of `background: snow.jpg`, so you can tell at a glance which rule won today.
