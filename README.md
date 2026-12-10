@@ -29,12 +29,26 @@ Download the newest zip from the [Releases page](../../releases):
 
 The Windows download brings its own copy of Python, so there is nothing else to install.
 On Linux you need Python 3.11+ and Pillow (`sudo apt install python3-pil` on Kubuntu/Ubuntu).
+The app window also wants PyQt6 (`sudo apt install python3-pyqt6`); without it the wallpaper
+still changes every day and Settings opens `config.toml` in a text editor instead.
 
-After installing you get a **"Wheel of the Year" folder on your desktop** with three shortcuts:
-**Pictures** (the folders it reads), **Settings**, and **Update Wallpaper Now**.
+After installing you get a **Wheel of the Year** icon on your desktop and in your menu. It opens
+one window with three pages:
 
-It refreshes every night just after midnight, and catches up when you next switch the computer
-on if it was off.
+- **Today** — the wallpaper that is on the screen now, what it chose and why, when the next
+  automatic redraw is due, and a button to redraw it straight away.
+- **Pictures** — every folder and how full it is, and a warning about any days in the year ahead
+  that have no picture at all. Open a folder to see the pictures in it: drag more in, or choose
+  some and move them to another month or take them out again.
+- **Settings** — everything in `config.toml`, with dropdowns, sliders and colour pickers instead
+  of quotation marks. **Apply** saves it and redraws the wallpaper there and then.
+
+Closing the window leaves the app in the system tray; quitting from the tray closes it properly.
+The desktop folder also keeps its plain shortcuts — **Pictures**, **Settings** and
+**Update Wallpaper Now** — for when you would rather not open the app at all.
+
+The wallpaper refreshes every night just after midnight whether the app is running, closed, or
+has never been opened, and catches up when you next switch the computer on if it was off.
 
 ## Make it yours
 

@@ -21,6 +21,7 @@ from PyQt6.QtWidgets import (QApplication, QFrame, QGridLayout, QHBoxLayout, QLa
 
 from . import calendar as wheel_calendar
 from . import folders, theme
+from .folder_ui import FolderView
 from .settings_ui import Settings
 
 SABBATS = ["Samhain", "Yule", "Imbolc", "Ostara", "Beltane", "Litha", "Lughnasadh", "Mabon"]
@@ -187,10 +188,11 @@ class PicturesPage(QWidget):
     background. Nobody could see that by looking at folders. Here it is the first thing you see.
     """
 
-    def __init__(self, home):
+    def __init__(self, home, on_open=None):
         super().__init__()
         self.home = Path(home)
         self.root = self.home / "backgrounds"
+        self.on_open = on_open
         outer = QVBoxLayout(self)
         outer.setContentsMargins(20, 8, 20, 20)
         outer.setSpacing(12)
@@ -302,8 +304,13 @@ class PicturesPage(QWidget):
         self.grid.setRowStretch(r, 1)
 
     def open_folder(self, folder):
+        """Show the folder in the app's own window, or hand it to the file manager if this
+        page is being used on its own (the settings-only launcher, say)."""
         folder.mkdir(parents=True, exist_ok=True)
-        subprocess.Popen(["xdg-open", str(folder)])
+        if self.on_open:
+            self.on_open(folder)
+        else:
+            subprocess.Popen(["xdg-open", str(folder)])
 
 
 class WheelApp(QMainWindow):
@@ -337,7 +344,7 @@ class WheelApp(QMainWindow):
         self.pages = QStackedWidget()
         self.buttons = []
         self.today = TodayPage(self.home)
-        self.pictures = PicturesPage(self.home)
+        self.pictures = PicturesPage(self.home, on_open=self.open_folder)
         self.settings = Settings(self.home, on_applied=self.applied)
 
         for name, note, page in (
@@ -349,24 +356,15 @@ class WheelApp(QMainWindow):
             b.clicked.connect(lambda _, i=len(self.buttons): self.go(i))
             col.addWidget(b)
             self.buttons.append(b)
-            holder = QWidget()
-            inner = QVBoxLayout(holder)
-            inner.setContentsMargins(0, 0, 0, 0)
-            inner.setSpacing(0)
-            bar = QWidget()
-            bar.setObjectName("titlebar")
-            bars = QVBoxLayout(bar)
-            bars.setContentsMargins(0, 0, 0, 0)
-            bars.setSpacing(0)
-            t = label(name)
-            t.setObjectName("pagetitle")
-            n = label(note)
-            n.setObjectName("pagenote")
-            bars.addWidget(t)
-            bars.addWidget(n)
-            inner.addWidget(bar)
-            inner.addWidget(page, 1)
-            self.pages.addWidget(holder)
+            self.pages.addWidget(self.wrap(name, note, page)[0])
+
+        # The one page with no button of its own: a single folder, reached by opening one on
+        # the Pictures page. Its title changes with the folder, so its labels are kept.
+        self.folder = FolderView(self.home)
+        self.folder.back.connect(lambda: self.go(1))
+        self.folder.changed.connect(self.pictures.refresh)
+        holder, self.folder_title, self.folder_note = self.wrap("", "", self.folder)
+        self.pages.addWidget(holder)
 
         col.addStretch(1)
         hint = label("Closing this window leaves it in the tray.\nThe wallpaper changes daily "
@@ -377,6 +375,48 @@ class WheelApp(QMainWindow):
         row.addWidget(self.pages, 1)
         self.go(0)
         self.build_tray()
+
+    def wrap(self, name, note, page):
+        """A page under its own title strip. Returns the holder and the two labels, so a page
+        whose title changes (one folder, say) can rewrite them later."""
+        holder = QWidget()
+        inner = QVBoxLayout(holder)
+        inner.setContentsMargins(0, 0, 0, 0)
+        inner.setSpacing(0)
+        bar = QWidget()
+        bar.setObjectName("titlebar")
+        bars = QVBoxLayout(bar)
+        bars.setContentsMargins(0, 0, 0, 0)
+        bars.setSpacing(0)
+        t = label(name)
+        t.setObjectName("pagetitle")
+        n = label(note)
+        n.setObjectName("pagenote")
+        bars.addWidget(t)
+        bars.addWidget(n)
+        inner.addWidget(bar)
+        inner.addWidget(page, 1)
+        return holder, t, n
+
+    def open_folder(self, folder):
+        """Show one picture folder inside this window rather than handing it to Dolphin."""
+        today = self.todays_picture()
+        self.folder_title.setText(f"Pictures  ›  {folder.name}")
+        self.folder_note.setText("Drag pictures in, or choose some to move or remove"
+                                 + (" — the one marked is on the screen now"
+                                    if today is not None and today.parent == folder else ""))
+        self.folder.show_folder(folder, today)
+        self.pages.setCurrentIndex(3)
+        for n, b in enumerate(self.buttons):
+            b.setChecked(n == 1)        # still inside Pictures, so Pictures stays lit
+
+    def todays_picture(self):
+        """The picture the wallpaper is drawing today, asked of the real choosing code."""
+        day = date.today()
+        root = self.home / "backgrounds"
+        st = wheel_calendar.state_for(day, hemisphere="north")
+        return folders.pick(day, folders.month_folder(root, st.month),
+                            root / st.sabbat, root / "Any")
 
     def go(self, i):
         self.pages.setCurrentIndex(i)
@@ -411,8 +451,7 @@ class WheelApp(QMainWindow):
         menu = QMenu()
         for text, slot in (("Open", self.show_window),
                            ("Redraw the wallpaper now", self.today.do_redraw),
-                           ("Open the pictures folder", lambda: subprocess.Popen(
-                               ["xdg-open", str(self.home / "backgrounds")]))):
+                           ("Pictures", self.show_pictures)):
             a = QAction(text, self)
             a.triggered.connect(slot)
             menu.addAction(a)
@@ -425,6 +464,10 @@ class WheelApp(QMainWindow):
             lambda why: self.show_window()
             if why == QSystemTrayIcon.ActivationReason.Trigger else None)
         self.tray.show()
+
+    def show_pictures(self):
+        self.show_window()
+        self.go(1)
 
     def show_window(self):
         self.showNormal()

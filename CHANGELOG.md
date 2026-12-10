@@ -53,6 +53,19 @@ published**: if you are reading this in a downloaded copy, something has gone wr
   back and they go dark again. A lit button that does nothing teaches people to ignore lit
   buttons.
 
+- **The picture folders open inside the app**, not in a file manager. Pressing **Open** on the
+  Pictures page shows the folder's photographs as thumbnails, in the app's own window, with the
+  one that is on the screen today marked. Drag photographs onto the window to add them, or
+  choose some and move them to another month or take them out.
+
+  Adding **copies**: the photograph you dragged in stays where it was. A name already in use is
+  never written over — the new one arrives as `beach (2).jpg`. **Remove** means the wastebasket,
+  through the same `gio trash` the desktop itself uses, so the desktop's own "put back" works;
+  if the wastebasket cannot be reached nothing is deleted at all and it says so. **Open in file
+  manager** is still there for everything else.
+
+  Thumbnails are decoded small, so a folder of 4K photographs opens as fast as any other.
+
 - **The look is Iron and Ember**, the same theme Seiðr 3D uses, so the two look like a pair.
   The app's icon is the full moon from the wheel itself — the very picture that
   `moon_light = "real"` lights to make every phase — rather than a drawing of one.

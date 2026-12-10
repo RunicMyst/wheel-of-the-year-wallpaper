@@ -73,6 +73,8 @@ def stylesheet(theme=None):
     #bad  {{ color: {t['failed']}; }}
     #card {{ background: {t['panel']}; border: 1px solid {t['border']};
              border-radius: 6px; }}
+    #ontoday {{ color: {t['accent']}; font-size: 8.5pt; background: transparent; }}
+    #tile QLabel {{ background: transparent; }}
     #card QLabel {{ background: transparent; }}
 
     QPushButton {{
