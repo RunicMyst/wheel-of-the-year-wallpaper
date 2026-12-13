@@ -29,8 +29,10 @@ Download the newest zip from the [Releases page](../../releases):
 
 The Windows download brings its own copy of Python, so there is nothing else to install.
 On Linux you need Python 3.11+ and Pillow (`sudo apt install python3-pil` on Kubuntu/Ubuntu).
-The app window also wants PyQt6 (`sudo apt install python3-pyqt6`); without it the wallpaper
-still changes every day and Settings opens `config.toml` in a text editor instead.
+The app window also wants PyQt6 — `sudo apt install python3-pyqt6` on Kubuntu/Ubuntu,
+`sudo dnf install python3-pyqt6` on Fedora, `sudo pacman -S python-pyqt6` on Arch. Without it the
+wallpaper still changes every day and Settings opens `config.toml` in a text editor instead; the
+installer says so at the end.
 
 After installing you get a **Wheel of the Year** icon on your desktop and in your menu. It opens
 one window with three pages:

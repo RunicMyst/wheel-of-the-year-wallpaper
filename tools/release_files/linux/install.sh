@@ -19,7 +19,8 @@ if [[ "${1:-}" == "--remove" ]]; then
     rm_ours "$UNIT_DIR/$NAME.service" "$UNIT_DIR/$NAME.timer" "$DIR/Wheel of the Year.desktop" "$DIR/Settings.desktop" "$DIR/Update Now.desktop" "$DIR/Pictures.desktop"
     # Only the links we made, by name - anything of the user's own in there is left alone, and
     # the folder itself only goes if that leaves it empty.
-    rm_ours "$SHORTCUTS/Settings.desktop" "$SHORTCUTS/Update Wallpaper Now.desktop" \
+    rm_ours "$SHORTCUTS/Wheel of the Year.desktop" \
+            "$SHORTCUTS/Settings.desktop" "$SHORTCUTS/Update Wallpaper Now.desktop" \
             "$SHORTCUTS/Settings.toml" "$SHORTCUTS/Pictures.desktop" "$SHORTCUTS/Program folder"
     rm_ours "$SHORTCUTS/Pictures/Backgrounds" "$SHORTCUTS/Pictures/Wedges" \
             "$SHORTCUTS/Pictures/Sabbat ring" "$SHORTCUTS/Pictures/Ring symbols" \
@@ -29,7 +30,8 @@ if [[ "${1:-}" == "--remove" ]]; then
     # By name, not by wildcard: "wheel-of-the-year-*.desktop" would also sweep up a launcher
     # someone made themselves that happens to start the same way.
     APPS_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
-    rm_ours "$APPS_DIR/wheel-of-the-year-settings.desktop" "$APPS_DIR/wheel-of-the-year-update.desktop" \
+    rm_ours "$APPS_DIR/wheel-of-the-year.desktop" \
+            "$APPS_DIR/wheel-of-the-year-settings.desktop" "$APPS_DIR/wheel-of-the-year-update.desktop" \
             "$APPS_DIR/wheel-of-the-year-pictures.desktop"
     rm_ours "$DESKTOP_DIR/Wheel of the Year Settings.desktop" "$DESKTOP_DIR/Wheel of the Year Update Now.desktop" \
             "$DESKTOP_DIR/Wheel of the Year Pictures.desktop"   # loose icons from older versions
@@ -143,11 +145,12 @@ chmod +x "$DIR/Pictures.desktop"
 # (The old "gio set metadata::trusted" is a GNOME convention; KDE answers "not supported".)
 APPS="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
 mkdir -p "$APPS"
+cp "$DIR/Wheel of the Year.desktop" "$APPS/wheel-of-the-year.desktop"
 sed 's/^Name=.*/Name=Wheel of the Year Settings/' "$DIR/Settings.desktop" > "$APPS/wheel-of-the-year-settings.desktop"
 sed 's/^Name=.*/Name=Wheel of the Year Update Now/' "$DIR/Update Now.desktop" > "$APPS/wheel-of-the-year-update.desktop"
 sed 's/^Name=.*/Name=Wheel of the Year Pictures/' "$DIR/Pictures.desktop" > "$APPS/wheel-of-the-year-pictures.desktop"
-chmod +x "$APPS/wheel-of-the-year-settings.desktop" "$APPS/wheel-of-the-year-update.desktop" \
-         "$APPS/wheel-of-the-year-pictures.desktop"
+chmod +x "$APPS/wheel-of-the-year.desktop" "$APPS/wheel-of-the-year-settings.desktop" \
+         "$APPS/wheel-of-the-year-update.desktop" "$APPS/wheel-of-the-year-pictures.desktop"
 update-desktop-database "$APPS" 2>/dev/null || true
 
 # Everything in one folder on the desktop, so it is all in the same place.
@@ -169,6 +172,10 @@ if [[ -d "$DESKTOP_DIR" ]]; then
     # send if something goes wrong) and install.sh all live there, and it is easily lost track of.
     ln -sfn "$DIR" "$SHORTCUTS/Program folder"
 
+    # The app first: on a machine where the program folder is not itself on the desktop, this
+    # link and the menu entry are the only ways in. 1.3.0 shipped the launcher to the program
+    # folder alone, where a .desktop file is just a file - found on the laptop before release.
+    ln -sfn "$APPS/wheel-of-the-year.desktop"          "$SHORTCUTS/Wheel of the Year.desktop"
     ln -sfn "$APPS/wheel-of-the-year-settings.desktop" "$SHORTCUTS/Settings.desktop"
     ln -sfn "$APPS/wheel-of-the-year-update.desktop"   "$SHORTCUTS/Update Wallpaper Now.desktop"
 
@@ -186,8 +193,18 @@ echo "Wheel of the Year @VERSION@"
 echo "Installed. The wallpaper refreshes every night at 00:01 and shortly after you log in."
 echo "If you move this folder, run ./install.sh again."
 echo "On your desktop there is now a \"Wheel of the Year\" folder holding:"
+echo "  Wheel of the Year - the app: today's wallpaper, the pictures and the settings"
 echo "  Pictures          - Backgrounds, Wedges, Sabbat ring and Centre"
 echo "  Settings          - change how it looks"
 echo "  Program folder    - the install itself: README, log, install.sh"
 echo "  Update Wallpaper Now - redraw it straight away"
 echo "They are in the application menu too: search for \"Wheel of the Year\"."
+python3 -c "import PyQt6" 2>/dev/null || {
+    echo
+    echo "The app window needs PyQt6, which isn't installed. Everything above still works:"
+    echo "the wallpaper changes every day as usual, and Settings opens config.toml in a text"
+    echo "editor instead. To get the window:"
+    echo "  Debian/Ubuntu/Kubuntu/Mint:  sudo apt install python3-pyqt6"
+    echo "  Fedora:                      sudo dnf install python3-pyqt6"
+    echo "  Arch/Manjaro:                sudo pacman -S python-pyqt6"
+}

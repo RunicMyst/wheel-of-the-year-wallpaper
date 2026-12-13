@@ -24,8 +24,9 @@ published**: if you are reading this in a downloaded copy, something has gone wr
 
   Name the folder `December` or `12-December`, in any capitalisation — whichever you reach for.
 
-- **There is an app now.** A desktop icon opens one window with three pages, and it sits in the
-  system tray while it is open.
+- **There is an app now.** It is in your application menu and in the "Wheel of the Year" folder
+  on your desktop, alongside the shortcuts that were already there. It opens one window with
+  three pages, and sits in the system tray while it is open.
 
   **Today** shows the wallpaper that is on the screen, what it chose and why, when the next
   automatic redraw is due, and a button to redraw straight away.
@@ -44,8 +45,10 @@ published**: if you are reading this in a downloaded copy, something has gone wr
   setting your file has never had arrives with its explanation beside it. Opening the window
   and saving without touching a control leaves the file byte for byte as it was.
 
-  It needs PyQt6 (`sudo apt install python3-pyqt6`). Without it the icon says so and opens the
-  text file instead. **The wallpaper does not need any of this**: the daily redraw is still the
+  It needs PyQt6 — `sudo apt install python3-pyqt6` on Debian/Ubuntu/Kubuntu/Mint,
+  `sudo dnf install python3-pyqt6` on Fedora, `sudo pacman -S python-pyqt6` on Arch. Without it
+  the icon says so and opens the text file instead, and the installer tells you at the end
+  rather than leaving you to find out. **The wallpaper does not need any of this**: the daily redraw is still the
   timer's job and keeps working whether the app is installed, opened or closed.
 
   Save and Apply stay dark until something has actually changed. Not "until you touch a
