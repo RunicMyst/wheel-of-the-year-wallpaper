@@ -153,6 +153,10 @@ def make_zip(kind, dest):
             rel = p.relative_to(dest)
             if rel.parts[0] == "build" or rel.name == "config.toml":
                 continue  # test logs/pictures, and the local copy's own settings
+            if len(rel.parts) == 1 and rel.suffix == ".desktop":
+                continue  # install.sh writes these fresh, with the paths of the machine it runs
+                          # on. Shipping this machine's copies sent strangers four launchers
+                          # pointing at a folder that only exists here.
             if p.is_file() and p.suffix.lower() in PICS and rel.parts[0] != "app" and rel.name != "example.jpg":
                 skipped.append(str(rel))
                 continue

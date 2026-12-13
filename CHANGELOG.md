@@ -73,6 +73,13 @@ published**: if you are reading this in a downloaded copy, something has gone wr
   The app's icon is the full moon from the wheel itself — the very picture that
   `moon_light = "real"` lights to make every phase — rather than a drawing of one.
 
+- **The zip no longer carries the four launchers from the machine that built it.** Every
+  release until now shipped `Settings.desktop`, `Pictures.desktop`, `Update Now.desktop` and
+  `Wheel of the Year.desktop` with the maintainer's own folder path written inside them.
+  `install.sh` always overwrote them with yours, so nothing was ever broken — but anyone who
+  clicked one before installing was clicking a launcher pointing at a folder that does not exist
+  on their computer. They are written at install time now, and only then.
+
 - **The log now says which folder the background came from**, e.g. `background: 12-December/snow.jpg`
   instead of `background: snow.jpg`, so you can tell at a glance which rule won today.
 
