@@ -199,6 +199,22 @@ def main():
         view.deleteLater()
         app.processEvents()
 
+    # The button says "Redraw the wallpaper now" and for a while it did not: it drew a preview
+    # into build/work and left the desktop as it was, so pressing it looked like pressing nothing.
+    print("\n8. the redraw button must actually redraw the wallpaper")
+    from wheel_of_year.app_ui import Render                      # noqa: E402
+    real = Render("/tmp/home", "/tmp/home/build/work/app-preview.jpg", set_wallpaper=True).command()
+    prev = Render("/tmp/home", "/tmp/home/build/work/app-preview.jpg").command()
+    bare = len(real) == 2 and real[1].endswith("wheel-of-the-year.py")
+    check("the button runs the bare launcher — the same command the 00:01 timer runs", bare,
+          "" if bare else " ".join(real[1:]))
+    check("so it cannot say --no-set or divert the picture to a file",
+          "--no-set" not in real and "--out" not in real,
+          "" if bare else " ".join(real[1:]))
+    quiet = "--no-set" in prev and "--out" in prev
+    check("a preview still leaves the desktop alone", quiet,
+          "" if quiet else " ".join(prev[1:]))
+
     print()
     if fails:
         print(f"FAILED: {len(fails)} check(s) — " + "; ".join(fails))

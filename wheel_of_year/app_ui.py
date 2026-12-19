@@ -57,17 +57,28 @@ class Render(QThread):
     """
     done = pyqtSignal(bool, str, str)
 
-    def __init__(self, home, out, size=None, day=None):
+    def __init__(self, home, out, size=None, day=None, set_wallpaper=False):
         super().__init__()
         self.home, self.out, self.size, self.day = Path(home), out, size, day
+        self.set_wallpaper = set_wallpaper
 
-    def run(self):
-        cmd = [sys.executable, str(self.home / "app" / "wheel-of-the-year.py"),
-               "--no-set", "--out", str(self.out)]
+    def command(self):
+        """The command line this render will run.
+
+        With set_wallpaper it is the bare launcher - exactly what the 00:01 timer runs, which
+        draws into build/wallpaper and puts the picture on the desktop. Otherwise it draws to a
+        file and leaves the desktop alone."""
+        cmd = [sys.executable, str(self.home / "app" / "wheel-of-the-year.py")]
+        if not self.set_wallpaper:
+            cmd += ["--no-set", "--out", str(self.out)]
         if self.size:
             cmd += ["--size", self.size]
         if self.day:
             cmd += ["--date", self.day]
+        return cmd
+
+    def run(self):
+        cmd = self.command()
         try:
             r = subprocess.run(cmd, capture_output=True, text=True, timeout=180)
         except (OSError, subprocess.SubprocessError) as e:
@@ -162,18 +173,23 @@ class TodayPage(QWidget):
         return f"Next automatic redraw: {' '.join(parts[:4])}"
 
     def do_redraw(self):
+        """The button says "Redraw the wallpaper now", so it redraws the wallpaper now.
+
+        It did not always: it drew a preview and left the desktop alone, which looked to anyone
+        pressing it like a button that does nothing. It now runs the same bare command the 00:01
+        timer runs, so the picture on the screen changes."""
         self.redraw.setEnabled(False)
         self.status.setText("Drawing…")
         self.preview_file.parent.mkdir(parents=True, exist_ok=True)
-        self.job = Render(self.home, self.preview_file)
+        self.job = Render(self.home, self.preview_file, set_wallpaper=True)
         self.job.done.connect(self.drawn)
         self.job.start()
 
     def drawn(self, ok, out, err):
         self.redraw.setEnabled(True)
         if ok:
-            self.show_picture(self.preview_file)
-            self.status.setText("Drawn. This is a preview — the wallpaper itself changes at 00:01.")
+            self.show_picture(self.newest() or self.preview_file)
+            self.status.setText("Drawn, and set as your wallpaper.")
             self.caption.setText(self.describe())
         else:
             self.status.setText("Could not draw it.")

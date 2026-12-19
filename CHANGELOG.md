@@ -24,6 +24,11 @@ published**: if you are reading this in a downloaded copy, something has gone wr
 
   Name the folder `December` or `12-December`, in any capitalisation — whichever you reach for.
 
+- **Fixed: "Redraw the wallpaper now" did not redraw the wallpaper.** The button on the Today
+  page — and the same entry in the tray menu — drew the picture into a preview file and left the
+  desktop exactly as it was. Pressing it looked like pressing nothing. It now runs the same
+  command the 00:01 timer runs, so the picture on your screen changes there and then.
+
 - **Fixed: dragging a slider in Settings did nothing.** Every slider in the window moved its
   number on screen but told the window nothing had changed, so **Save and Apply stayed switched
   off** and clicking Apply did not redraw. Typing in the number box beside a slider always
