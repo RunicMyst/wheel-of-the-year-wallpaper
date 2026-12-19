@@ -24,6 +24,20 @@ published**: if you are reading this in a downloaded copy, something has gone wr
 
   Name the folder `December` or `12-December`, in any capitalisation — whichever you reach for.
 
+- **The installer offers to install what's missing, instead of telling you to go and find it.**
+  If Pillow or PyQt6 isn't there, `install.sh` now says what it is for, shows the exact command
+  for your machine — `apt`, `dnf` or `pacman`, chosen by which one you actually have — and asks.
+
+  It does nothing unless you answer yes, and nothing at all runs as root otherwise. Say no and
+  you get the command printed, exactly as before. Nothing is bundled: the library comes from
+  your own distribution, signed and updated along with everything else, so the download stays
+  the size it has always been.
+
+  An installer must never sit waiting on a question nobody can answer. There's no prompt when
+  there's no terminal to answer it, so scripted installs print and carry on; an unrecognised
+  package manager prints advice rather than asking; and the question itself times out after two
+  minutes and reads as no.
+
 - **The "Update Wallpaper Now" icon is gone.** The app redraws the wallpaper from its Today page
   and from the tray menu, so a separate icon pointing at a script was one way in too many.
   Upgrading removes it — from the desktop folder, the application menu and the install folder —

@@ -33,10 +33,16 @@ the background is plain black until you add pictures of your own — see "Make i
   - Fedora: `sudo dnf install python3-pillow`
   - Arch / Manjaro: `sudo pacman -S python-pillow`
 
+  **You don't have to do this first.** If it's missing, `install.sh` says so and offers to
+  install it for you with your own package manager. It shows you the exact command and does
+  nothing unless you say yes.
+
 - **PyQt6**, only if you want the app (the wallpaper itself does not need it):
   - Kubuntu / Ubuntu / Debian / Mint: `sudo apt install python3-pyqt6`
   - Fedora: `sudo dnf install python3-pyqt6`
   - Arch / Manjaro: `sudo pacman -S python-pyqt6`
+
+  Same again: the installer offers, and says plainly that the wallpaper works without it.
 
 Nothing else — no other programs to install. The daily wallpaper is drawn by a timer and keeps
 working whether the app is installed, open or closed.

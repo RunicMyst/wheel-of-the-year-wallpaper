@@ -14,6 +14,53 @@ SHORTCUTS="$DESKTOP_DIR/Wheel of the Year"      # one folder on the desktop hold
 # uninstall halfway: `rm -f` on a folder fails, and with stderr hidden it stopped in silence.
 rm_ours() { local f; for f in "$@"; do [[ -L "$f" || -f "$f" ]] && rm -f "$f"; done; return 0; }
 
+# Work out how this machine installs things, and what the library is called there. By the
+# package manager that exists, not by guessing the distro's name: derivatives are legion and
+# they all keep their parent's tools.
+PKG=()
+pkg_cmd() {   # $1 apt name, $2 dnf name, $3 pacman name
+    PKG=()
+    if   command -v apt-get >/dev/null 2>&1; then PKG=(apt install -y "$1")
+    elif command -v dnf     >/dev/null 2>&1; then PKG=(dnf install -y "$2")
+    elif command -v pacman  >/dev/null 2>&1; then PKG=(pacman -S --needed "$3")
+    else return 1; fi
+    [[ ${EUID:-$(id -u)} -eq 0 ]] || PKG=(sudo "${PKG[@]}")
+}
+
+# Offer to install something that is missing, rather than printing a command and leaving the
+# person to go and find it. Already there -> say nothing and carry on, which is the usual case
+# on an upgrade. No terminal to answer the question -> print it and carry on, because a prompt
+# nobody can answer is a hang. Answer no -> print it and carry on; nothing runs as root unless
+# the answer was yes.
+#   $1 python module, $2 what it is for, $3 apt, $4 dnf, $5 pacman
+offer() {
+    python3 -c "import $1" 2>/dev/null && return 0
+    echo
+    echo "$2"
+    if ! pkg_cmd "$3" "$4" "$5"; then
+        echo "  Your package manager isn't one this script knows (apt, dnf or pacman)."
+        echo "  Install it yourself and run this again. The package is usually called"
+        echo "    $3, $4 or $5"
+        return 1
+    fi
+    if [[ ! -t 0 ]]; then
+        echo "  Install it with:  ${PKG[*]}"
+        return 1
+    fi
+    # -t 120: if nobody is at the keyboard the install must not sit there forever. A timeout
+    # reads as no, prints the command, and carries on.
+    local answer=""
+    read -r -t 120 -p "  Install it now?  ${PKG[*]}  [y/N] " answer || true
+    case "$answer" in
+        [Yy]*) ;;
+        *) echo "  Left alone. To do it later:  ${PKG[*]}"; return 1 ;;
+    esac
+    "${PKG[@]}" || { echo "  That didn't work. To try again:  ${PKG[*]}"; return 1; }
+    python3 -c "import $1" 2>/dev/null || { echo "  Installed, but python3 still can't import $1."; return 1; }
+    echo "  Installed."
+    return 0
+}
+
 if [[ "${1:-}" == "--remove" ]]; then
     systemctl --user disable --now "$NAME.timer" 2>/dev/null || true
     rm_ours "$UNIT_DIR/$NAME.service" "$UNIT_DIR/$NAME.timer" "$DIR/Wheel of the Year.desktop" "$DIR/Settings.desktop" "$DIR/Update Now.desktop" "$DIR/Pictures.desktop"
@@ -42,11 +89,10 @@ fi
 
 python3 -c 'import sys; sys.exit(sys.version_info < (3, 11))' \
     || { echo "Needs Python 3.11 or newer."; exit 1; }
-python3 -c "import PIL" 2>/dev/null || {
-    echo "Needs Pillow. Install it with one of:"
-    echo "  Debian/Ubuntu/Kubuntu/Mint:  sudo apt install python3-pil"
-    echo "  Fedora:                      sudo dnf install python3-pillow"
-    echo "  Arch/Manjaro:                sudo pacman -S python-pillow"
+offer PIL "Pillow is missing. The wallpaper cannot be drawn without it." \
+      python3-pil python3-pillow python-pillow || {
+    echo
+    echo "Nothing has been installed or changed. Run ./install.sh again afterwards."
     exit 1; }
 
 # What the Pictures launcher opens: the four-folder view in the desktop folder when there is a
@@ -186,14 +232,7 @@ echo "  Wheel of the Year - the app: today's wallpaper, the pictures and the set
 echo "  Pictures          - Backgrounds, Wedges, Sabbat ring and Centre"
 echo "  Settings          - change how it looks"
 echo "  Program folder    - the install itself: README, log, install.sh"
-echo "  Update Wallpaper Now - redraw it straight away"
 echo "They are in the application menu too: search for \"Wheel of the Year\"."
-python3 -c "import PyQt6" 2>/dev/null || {
-    echo
-    echo "The app window needs PyQt6, which isn't installed. Everything above still works:"
-    echo "the wallpaper changes every day as usual, and Settings opens config.toml in a text"
-    echo "editor instead. To get the window:"
-    echo "  Debian/Ubuntu/Kubuntu/Mint:  sudo apt install python3-pyqt6"
-    echo "  Fedora:                      sudo dnf install python3-pyqt6"
-    echo "  Arch/Manjaro:                sudo pacman -S python-pyqt6"
-}
+offer PyQt6 "The app window needs PyQt6, which isn't installed. The wallpaper itself does not:
+it changes every day either way, and config.toml can be edited by hand." \
+      python3-pyqt6 python3-pyqt6 python-pyqt6 || true
