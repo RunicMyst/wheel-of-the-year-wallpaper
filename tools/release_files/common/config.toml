@@ -110,7 +110,7 @@ festival_only = false   # false -> a Sabbat stays lit all the way to the next on
 wheel_side = "auto"     # "auto" (the emptier side of the photo), "left" or "right".
                         # A single photo can override this: end its file name with
                         # _wheel-left or _wheel-right
-wheel_height = 0.78     # size of the wheel, as a fraction of the screen height
+wheel_height = 0.78     # size of the wheel, as a fraction of the screen height (0.3 to 1.0)
 
 norse_ring = "#6a2c2c"  # colour of the Old Norse month ring (oxblood)
 almanac_ring = "#34466a" # colour of the moon-name ring (night-sky blue)

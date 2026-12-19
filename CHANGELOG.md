@@ -24,6 +24,20 @@ published**: if you are reading this in a downloaded copy, something has gone wr
 
   Name the folder `December` or `12-December`, in any capitalisation — whichever you reach for.
 
+- **Fixed: dragging a slider in Settings did nothing.** Every slider in the window moved its
+  number on screen but told the window nothing had changed, so **Save and Apply stayed switched
+  off** and clicking Apply did not redraw. Typing in the number box beside a slider always
+  worked, which is what made it look like one particular setting was broken rather than all
+  eleven of them. The slider was silencing the number box while it drove it, and that box's
+  signal is the one the window listens to.
+
+- **Fixed: the wheel size slider could be set to a size the wallpaper refuses.** It ran from
+  0.20, but a wheel smaller than 0.30 of the screen height is rejected when the wallpaper is
+  drawn — and a rejected setting falls back to the default rather than being trimmed to fit. So
+  anything from 0.20 to 0.29 was written to `config.toml`, reported as saved, and then quietly
+  ignored. The slider now stops at 0.30, and the setting's own line in `config.toml` says the
+  range out loud, so hand-editing the file hits the same wall knowingly.
+
 - **There is an app now.** It is in your application menu and in the "Wheel of the Year" folder
   on your desktop, alongside the shortcuts that were already there. It opens one window with
   three pages, and sits in the system tray while it is open.

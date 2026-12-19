@@ -13,11 +13,14 @@ that promise.
 
 The Qt checks are skipped if PyQt6 isn't installed, so this still runs on a machine without it.
 """
+import os
 import shutil
 import sys
 import tempfile
 import tomllib
 from pathlib import Path
+
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")   # before Qt is imported anywhere
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -155,6 +158,51 @@ def main():
             nohelp = [f"{s}.{k}" for s, k in want if not helps.get((s, k))]
             check("every setting in the file has a comment to show as help", not nohelp,
                   "; ".join(nohelp))
+
+            # A slider that can reach a number the wallpaper refuses is worse than no slider:
+            # the file is written, the window says it saved, and the drawing quietly uses the
+            # default instead. The wheel size slider did exactly that — it went down to 0.20
+            # while config.py accepts nothing under 0.30. Ask the real validator, not a second
+            # copy of the numbers, so the two can never drift apart again.
+            from wheel_of_year import config as rules
+            rejected = []
+            for _, section, spec in settings_ui.TABS:
+                for key, kind, opts in spec:
+                    if kind != "number":
+                        continue
+                    lo, hi = opts[0], opts[1]
+                    fallback = rules.DEFAULTS[section][key]
+                    for edge in (lo, hi):
+                        if rules._check(section, key, edge, fallback, []) != edge:
+                            rejected.append(f"{section}.{key} at {edge}")
+            check("no slider can reach a number the wallpaper would throw away", not rejected,
+                  "; ".join(rejected))
+
+            # Dragging a slider must tell the window something moved. It didn't: NumberBox
+            # blocked the number box's signal while the slider drove it, and that signal is
+            # the only thing the window listens to — so Save and Apply stayed dead for every
+            # slider in the window, on every tab. Typing in the box beside it always worked,
+            # which is what made it look like the wheel size setting in particular.
+            try:
+                from PyQt6.QtWidgets import QApplication
+            except ImportError:
+                print("   SKIP  PyQt6 isn't installed here")
+            else:
+                qt = QApplication.instance() or QApplication([])   # keep it: no name, no app
+                silent = []
+                for _, section, spec in settings_ui.TABS:
+                    for key, kind, opts in spec:
+                        if kind != "number":
+                            continue
+                        lo, hi, step, places = opts
+                        box = settings_ui.NumberBox(lo, lo, hi, step, places)
+                        heard = []
+                        box.changed.connect(lambda: heard.append(1))
+                        box.slider.setValue(box.slider.value() + 1)   # a nudge of the slider
+                        if not heard or box.value() == lo:
+                            silent.append(f"{section}.{key}")
+                check("dragging a slider tells the window it moved", not silent,
+                      "; ".join(silent))
 
     print()
     if fails:

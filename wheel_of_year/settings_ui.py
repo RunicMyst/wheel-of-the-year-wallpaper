@@ -55,7 +55,7 @@ WHEEL = [
                               ("north", "Northern"), ("south", "Southern")]),
     ("wheel_side", "choice", [("auto", "Automatic — the emptier side of the photo"),
                               ("left", "Left"), ("right", "Right")]),
-    ("wheel_height", "number", (0.2, 1.0, 0.01, 2)),
+    ("wheel_height", "number", (0.3, 1.0, 0.01, 2)),   # 0.3 is config.py's floor: see RANGES
     ("festival_only", "toggle", None),
     ("highlight_strength", "number", (0.0, 1.0, 0.05, 2)),
     ("dim", "number", (0.0, 1.0, 0.05, 2)),
@@ -228,9 +228,12 @@ class NumberBox(QWidget):
         row.addWidget(self.spin)
 
     def _from_slider(self, n):
-        self.spin.blockSignals(True)
+        # Do NOT block the spin box here. Its valueChanged is the one signal that tells the
+        # window something moved, and blocking it meant dragging the slider left Save and
+        # Apply dead: the value changed on screen and nothing downstream ever heard. There is
+        # no loop to be afraid of — this sets the spin, the spin sets the slider back to the
+        # same number with the slider's own signals blocked below, and that is the end of it.
         self.spin.setValue(self.lo + n * self.step)
-        self.spin.blockSignals(False)
 
     def _from_spin(self):
         self.slider.blockSignals(True)
