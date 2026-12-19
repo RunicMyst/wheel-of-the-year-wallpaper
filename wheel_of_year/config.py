@@ -30,6 +30,10 @@ DEFAULTS = {
         "festival_only": False,        # light a Sabbat only on the days it is actually kept
         "hemisphere": "auto",          # auto | north | south
         "wheel_side": "auto",          # auto | left | right
+        # "classic" keeps the wheel over the photo, where it has always sat. "apart"
+        # moves it out towards one edge and slides the picture the other way, so a
+        # photo whose subject is in the middle is not buried under the wheel.
+        "layout": "classic",           # classic | apart
         "wheel_height": 0.78,
         "norse_ring": "#6a2c2c", "almanac_ring": "#34466a",
         "zodiac_ring": "", "sabbat_ring": "",   # blank = as drawn
@@ -48,13 +52,15 @@ DEFAULTS = {
 
 CHOICES = {
     ("panel", "month_names"): ["norse", "modern", "both"],
-    ("panel", "corner"): ["auto", "top-left", "top-right", "bottom-left", "bottom-right"],
+    ("panel", "corner"): ["auto", "top-left", "top-right", "top-centre",
+                          "bottom-left", "bottom-right", "bottom-centre"],
     ("panel", "date_format"): ["day-first", "month-first"],
     ("panel", "clock"): ["12h", "24h"],
     ("panel", "day_names"): ["modern", "norse"],
     ("panel", "countdown_style"): ["days", "date", "both"],
     ("look", "hemisphere"): ["auto", "north", "south"],
     ("look", "wheel_side"): ["auto", "left", "right"],
+    ("look", "layout"): ["classic", "apart"],
     ("look", "moon_light"): ["icons", "real"],
 }
 RANGES = {  # numbers that must stay sensible
@@ -83,6 +89,8 @@ def _check(section, key, value, default, notes):
         return str(value).strip().lower() if _accent_ok(value) else bad(
             'expected a colour name (oxblood, gold, iron, bone, forest, night), "season", '
             '"rotate" or "#rrggbb"')
+    if (section, key) == ("panel", "corner") and isinstance(value, str):
+        value = value.lower().replace("center", "centre")   # either spelling is welcome
     if (section, key) in CHOICES:
         if not isinstance(value, str) or value.lower() not in CHOICES[(section, key)]:
             return bad("expected one of " + ", ".join(CHOICES[(section, key)]))

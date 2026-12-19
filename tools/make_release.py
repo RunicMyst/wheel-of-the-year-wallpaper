@@ -79,8 +79,10 @@ def user_folders(dest, windows, with_photos):
     readme = "README.txt" if windows else "README.md"
     numbered_months = [f"{i:02d}-{m}" for i, m in enumerate(MONTHS, 1)]
     # backgrounds gets month folders as well as Sabbat ones: a month folder wins when it has
-    # pictures in it, and shipping them empty is how people find out they can.
-    for name, sub in (("backgrounds", SABBATS + numbered_months), ("wedges", numbered_months),
+    # pictures in it, and shipping them empty is how people find out they can. "Any" ships for
+    # the same reason - it is the last fallback, and nobody discovers a folder they have to
+    # invent for themselves.
+    for name, sub in (("backgrounds", SABBATS + numbered_months + ["Any"]), ("wedges", numbered_months),
                       ("sabbat-ring", SLOTS), ("center", [])):
         base = dest / name
         write(base / readme, (FILES / "common" / f"{name}_README.md").read_text(encoding="utf-8"), windows)

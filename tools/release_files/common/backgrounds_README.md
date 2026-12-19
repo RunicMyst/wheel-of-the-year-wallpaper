@@ -5,7 +5,7 @@ one per Sabbat, and **a month folder wins if you have put photos in it**:
 
 - If this month's folder has photos in it, today's background comes from there.
 - Otherwise it comes from the current Sabbat's folder, from its date until the next Sabbat.
-- If that is empty too, from the `Any` folder, if you have made one.
+- If that is empty too, from the `Any` folder — the one that is used whatever the day.
 
 You do not have to use the month folders at all. Leave them empty and nothing changes: the
 Sabbat folders work exactly as they always have. Fill in one month and only that month
@@ -26,7 +26,7 @@ Name a month folder either way, in any capitalisation: `December` or `12-Decembe
   ideally at least as wide as your screen.
 - The wheel goes on whichever side of the photo is darker or emptier. To choose yourself,
   end the file name with _wheel-left or _wheel-right, e.g.  altar_wheel-right.jpg
-- Any other folder in here is ignored unless it is named after a month or a Sabbat, so you
+- Any other folder in here is ignored unless it is named after a month, a Sabbat, or `Any`, so you
   can keep a "maybe" folder inside. Text files are ignored too.
 
 Only use photos you have the right to use — your own, or ones licensed for your use.

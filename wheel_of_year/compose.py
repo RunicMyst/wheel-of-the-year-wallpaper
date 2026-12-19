@@ -124,6 +124,45 @@ def _busyness(im):
     return ImageStat.Stat(g).mean[0] + 2 * ImageStat.Stat(edges).mean[0]
 
 
+def _content_centre(im):
+    """Where the eye goes in a photo: its brightness-and-detail weighted centre, 0 to 1 across.
+
+    Flat dark sky counts for nothing, a bonfire in a black field counts for nearly everything.
+    Deliberately crude - 192 columns is ample to tell which part of a picture holds its subject,
+    and it costs about a millisecond."""
+    g = ImageOps.grayscale(im).resize((192, 108))
+    e = g.filter(ImageFilter.FIND_EDGES)
+    gp, ep = g.tobytes(), e.tobytes()
+    cols = []
+    for x in range(192):
+        cols.append(sum(gp[y * 192 + x] + 2 * ep[y * 192 + x] for y in range(108)) / 108)
+    floor = sorted(cols)[len(cols) // 2]          # the median column: the picture's quiet level
+    weight = [max(0.0, c - floor) for c in cols]
+    total = sum(weight)
+    if total <= 0:                                 # a blank wall of a photo: nowhere is special
+        return 0.5
+    return sum((x + 0.5) * w for x, w in enumerate(weight)) / total / 192
+
+
+def _fill_aside(photo, W, H, side, zoom_max=1.3):
+    """Fill the screen, but slide the photo's subject away from the wheel's side.
+
+    Sliding inside a photo that is wider than the screen is free: those edge pixels were being
+    thrown away by the crop anyway. Only when there is no slack left does this zoom in, and never
+    by more than zoom_max - past that the subject stays where it is rather than lose the photo's
+    edges for it."""
+    pw, ph = photo.size
+    cover = max(W / pw, H / ph)                    # the scale that just fills the screen
+    c = min(max(_content_centre(photo), 0.02), 0.98)
+    target = W * (0.70 if side == "left" else 0.30)
+    need = max(target / c, (W - target) / (1 - c))  # the width that would put the subject there
+    z = min(max(1.0, need / (pw * cover)), zoom_max)
+    sw, sh = max(W, round(pw * cover * z)), max(H, round(ph * cover * z))
+    big = photo.resize((sw, sh), Image.LANCZOS)
+    x0 = min(max(round(c * sw - target), 0), sw - W)
+    return big.crop((x0, (sh - H) // 2, x0 + W, (sh - H) // 2 + H))
+
+
 def choose_side(photo_path, photo, setting="auto"):
     if setting in ("left", "right"):
         return setting
@@ -148,13 +187,71 @@ def _fade_mask(size, fade):
     return mask
 
 
+PANEL_SPOTS = ("bottom-right", "bottom-left", "bottom-centre",
+               "top-right", "top-left", "top-centre")
+
+
+def panel_xy(corner, W, H, panel, edges, margin):
+    """The panel's top-left corner for one of the six places it can sit.
+
+    Edges are the screen space taken by taskbars, so the panel never hides under one."""
+    vert, horiz = corner.split("-")
+    if horiz == "right":
+        px = W - edges.get("right", 0) - panel.width - margin
+    elif horiz == "left":
+        px = edges.get("left", 0) + margin
+    else:
+        px = (W - panel.width) // 2
+    py = ((H - edges.get("bottom", 0) - panel.height - margin) if vert == "bottom"
+          else edges.get("top", 0) + margin)
+    return px, py
+
+
+def quietest_spot(bg, W, H, panel, edges, margin, cx, cy, R, gap):
+    """Which of the six places disturbs the picture least - what "auto" now means.
+
+    Scored on the finished background, so the shading behind the wheel counts: a corner the
+    wheel has already darkened is a quiet place for the panel to sit. Landing on the wheel is
+    worse than landing on anything else, so that carries a penalty no amount of quiet can beat.
+    Ties go to the first in PANEL_SPOTS, which keeps the same photo giving the same answer."""
+    best, best_score = PANEL_SPOTS[0], None
+    for spot in PANEL_SPOTS:
+        px, py = panel_xy(spot, W, H, panel, edges, margin)
+        box = (max(0, px), max(0, py), min(W, px + panel.width), min(H, py + panel.height))
+        if box[2] - box[0] < 8 or box[3] - box[1] < 8:
+            continue                                   # no room there at all
+        score = _busyness(bg.crop(box).convert("RGB"))
+        nx, ny = min(max(cx, box[0]), box[2]), min(max(cy, box[1]), box[3])
+        clear = math.hypot(nx - cx, ny - cy) - (R + gap)
+        if clear < 0:                                  # overlapping the wheel, or crowding it
+            score += 1000 + 1000 * min(1.0, -clear / (R + gap))
+        if best_score is None or score < best_score:
+            best, best_score = spot, score
+    return best
+
+
+def wheel_x(W, drawn_width, side, layout="classic"):
+    """Where the wheel's centre goes across the screen.
+
+    "classic" is where it has always been. "apart" pushes it out towards the edge to leave the
+    picture the rest of the screen, clamped so the whole wheel - the margin that keeps today's
+    enlarged moon whole included - stays on the screen at any wheel size."""
+    if layout != "apart":
+        return int(W * (0.672 if side == "right" else 0.328))
+    if drawn_width >= W:          # a wheel too wide to move: leave it in the middle
+        return W // 2
+    out = int(W * (0.74 if side == "right" else 0.26))
+    return max(drawn_width // 2, min(W - drawn_width // 2, out))
+
+
 def background(photo, W, H, side, cfg):
     """Dark base with the photo on it, shaded towards the wheel's side so the wheel stays readable."""
     bg = Image.new("RGB", (W, H), (8, 7, 10))
     if photo is not None:
         photo = ImageEnhance.Brightness(photo.convert("RGB")).enhance(cfg["look"]["photo_brightness"])
         if photo.width / photo.height >= 1.2:  # landscape: fill the screen
-            bg = ImageOps.fit(photo, (W, H), Image.LANCZOS)
+            bg = (_fill_aside(photo, W, H, side) if cfg["look"]["layout"] == "apart"
+                  else ImageOps.fit(photo, (W, H), Image.LANCZOS))
         else:  # portrait: fit to height on the side away from the wheel, edges faded into the dark
             ph = photo.resize((max(1, int(photo.width * H / photo.height)), H), Image.LANCZOS)
             cx = int(W * (0.27 if side == "right" else 0.73))
@@ -281,13 +378,12 @@ def compose(photo_path, wheel_png, st, cfg, edges=None, place=None):
     panel = info_panel(st, scale, cfg, place)
     margin, gap = int(28 * scale), int(70 * scale)
     top, bottom = edges.get("top", 0), edges.get("bottom", 0)
+    cx = wheel_x(W, wheel.width, side, cfg["look"]["layout"])
+    cy = (top + H - bottom) // 2 - int(20 * scale)
     corner = cfg["panel"]["corner"]
     if corner == "auto":
-        corner = ("bottom-right" if side == "right" else "bottom-left")
-    vert, horiz = corner.split("-")
-    px = (W - edges.get("right", 0) - panel.width - margin) if horiz == "right" else edges.get("left", 0) + margin
-    py = (H - bottom - panel.height - margin) if vert == "bottom" else top + margin
-    cx = int(W * (0.672 if side == "right" else 0.328)); cy = (top + H - bottom) // 2 - int(20 * scale)
+        corner = quietest_spot(out, W, H, panel, edges, margin, cx, cy, R, gap)
+    px, py = panel_xy(corner, W, H, panel, edges, margin)
 
     def too_close(cx):
         # nearest point of the panel rectangle to the wheel centre

@@ -43,6 +43,40 @@ published**: if you are reading this in a downloaded copy, something has gone wr
   ignored. The slider now stops at 0.30, and the setting's own line in `config.toml` says the
   range out loud, so hand-editing the file hits the same wall knowingly.
 
+- **The information panel can sit in six places, and "automatic" now earns its name.** Top and
+  bottom centre join the four corners, under **Where the panel sits** on the panel tab.
+
+  Before, "automatic" meant one fixed rule — the bottom corner on the wheel's side — so the top
+  of the screen was somewhere the panel only ever went if you put it there yourself. It now looks
+  at the day's finished background and picks whichever of the six places disturbs the picture
+  least, while keeping clear of the wheel. A photo lit along the bottom sends the panel to the
+  top; a bright corner sends it elsewhere; a dark corner keeps it.
+
+  **If you had chosen a place yourself, nothing changes** — your choice is still your choice. It
+  is only "automatic" that got better at its job, and the old behaviour is still there by name as
+  "Bottom left" and "Bottom right".
+
+- **The wheel can now stand aside for the photo.** A new setting, **How the wheel and the photo
+  share the screen**, on the wheel tab — or `layout` in `config.toml`.
+
+  `"classic"`, the default, is exactly what you have always had: the wheel over the picture,
+  nothing moved. `"apart"` pushes the wheel out towards one edge and slides the picture the other
+  way, overlapping a little so the two still read as one background rather than two blocks.
+
+  It is for photos whose subject sits in the middle, where the wheel lands squarely on it and
+  moving the wheel to the other side does not help. Measured across one library of 33 landscape
+  photos: the wheel covered **34%** of what was worth looking at on average, and more than 40% of
+  it in six of them; with `"apart"` that falls to **19%** on average and no photo over 40%.
+
+  Nothing is thrown away that the screen was not already cropping — a photo wider than your
+  screen is simply slid, since those edges were being cut anyway. Only a photo the exact shape of
+  your screen has no slack, and there the picture is zoomed by at most 1.3x to make room.
+  Portrait and square photos already stepped aside and are untouched.
+
+  **Nothing changes unless you ask for it.** The default is `"classic"`, and it goes down the
+  same code path it always did — checked pixel for pixel on photos of four different shapes, both
+  sides of the screen.
+
 - **There is an app now.** It is in your application menu and in the "Wheel of the Year" folder
   on your desktop, alongside the shortcuts that were already there. It opens one window with
   three pages, and sits in the system tray while it is open.
@@ -101,6 +135,30 @@ published**: if you are reading this in a downloaded copy, something has gone wr
 
 - **The log now says which folder the background came from**, e.g. `background: 12-December/snow.jpg`
   instead of `background: snow.jpg`, so you can tell at a glance which rule won today.
+
+- **Fixed: eight misspelled words on the wheel itself.** They were typed into the drawing before
+  the first release, so they have been on every wallpaper ever drawn. Gemini had no end date at
+  all: the line meant to hold `20` was left empty, and the wheel read `May 21-June`.
+
+  | the wheel said | it now says |
+  |---|---|
+  | `May 21-June` | `May 21-June 20` |
+  | `Winter Soltice` | `Winter Solstice` |
+  | `Autum Equinox` | `Autumn Equinox` |
+  | `AQUAIUS` · `Jan20-Feb 18` | `AQUARIUS` · `Jan 20-Feb 18` |
+  | `Skerla-May` | `Skerpla-May` |
+  | `Sturgeon Mon` | `Sturgeon Moon` |
+  | `Góa-Feburary` | `Góa-February` |
+  | `Apr 20-May20` | `Apr 20-May 20` |
+
+  `Skerla-May` and `Góa-Feburary` only ever appeared with `month_names = "both"` — the Norse-only
+  and modern-only month labels were spelled correctly already.
+
+  Two of these labels are set from their left edge rather than their middle, so gaining a letter
+  shoved them sideways in their wedge; both were nudged back by half the width they gained and
+  now sit within a pixel of where they were. Nothing else in the drawing moved: of the 204
+  prepared pictures, 173 came out byte-identical, 19 differ only by rounding inside the moon
+  photographs, and the rest are the eight corrected labels and the one southern-hemisphere copy.
 
 ## 1.2.0 — 8 December 2026
 

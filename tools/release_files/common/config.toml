@@ -19,8 +19,12 @@ accent = "gold"         # colour of the panel's border and its text. Choose one 
                         #   your own:  "#6a2c2c"
                         #   "season"   a different colour for each Sabbat (see [accents])
                         #   "rotate"   a different one of the named colours each day
-corner = "auto"         # "auto" (beside the wheel), "top-left", "top-right",
-                        # "bottom-left" or "bottom-right"
+corner = "auto"         # where the information panel sits:
+                        #   "auto" works out which of the six places disturbs the day's photo
+                        #   least, and keeps the panel clear of the wheel
+                        #   "top-left", "top-centre", "top-right",
+                        #   "bottom-left", "bottom-centre" or "bottom-right" to choose yourself
+                        # ("center" is accepted for "centre")
 date_format = "day-first"   # "day-first" (Sunday · 20 September 2026)
                             # "month-first" (Sunday · September 20, 2026)
 clock = "12h"           # "12h" (3:42 PM) or "24h" (15:42)
@@ -110,6 +114,14 @@ festival_only = false   # false -> a Sabbat stays lit all the way to the next on
 wheel_side = "auto"     # "auto" (the emptier side of the photo), "left" or "right".
                         # A single photo can override this: end its file name with
                         # _wheel-left or _wheel-right
+layout = "classic"      # "classic" -> the wheel sits over the photo, where it always has.
+                        # "apart"   -> the wheel moves out towards one edge and the picture
+                        # slides the other way, overlapping a little so they still read as one
+                        # background. For photos whose subject is in the middle, where the wheel
+                        # would otherwise bury it. Nothing is cropped that the screen was not
+                        # already cropping; a picture exactly the shape of your screen is zoomed
+                        # up to 1.3x to make the room, and never more.
+
 wheel_height = 0.78     # size of the wheel, as a fraction of the screen height (0.3 to 1.0)
 
 norse_ring = "#6a2c2c"  # colour of the Old Norse month ring (oxblood)
