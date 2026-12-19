@@ -20,8 +20,11 @@ rm_ours() { local f; for f in "$@"; do [[ -L "$f" || -f "$f" ]] && rm -f "$f"; d
 PKG=()
 pkg_cmd() {   # $1 apt name, $2 dnf name, $3 pacman name
     PKG=()
-    if   command -v apt-get >/dev/null 2>&1; then PKG=(apt install -y "$1")
-    elif command -v dnf     >/dev/null 2>&1; then PKG=(dnf install -y "$2")
+    # No -y, deliberately. One library can drag in a great deal else - on Fedora a bare
+    # `dnf install` once pulled 392 packages - and we have no idea what, so the package manager
+    # must show its own summary and get its own yes. Our question is only "shall I run this?".
+    if   command -v apt-get >/dev/null 2>&1; then PKG=(apt install "$1")
+    elif command -v dnf     >/dev/null 2>&1; then PKG=(dnf install "$2")
     elif command -v pacman  >/dev/null 2>&1; then PKG=(pacman -S --needed "$3")
     else return 1; fi
     [[ ${EUID:-$(id -u)} -eq 0 ]] || PKG=(sudo "${PKG[@]}")

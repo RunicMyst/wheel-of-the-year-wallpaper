@@ -29,7 +29,10 @@ published**: if you are reading this in a downloaded copy, something has gone wr
   for your machine — `apt`, `dnf` or `pacman`, chosen by which one you actually have — and asks.
 
   It does nothing unless you answer yes, and nothing at all runs as root otherwise. Say no and
-  you get the command printed, exactly as before. Nothing is bundled: the library comes from
+  you get the command printed, exactly as before. Saying yes runs the command in front of you —
+  your package manager then shows what it would change and asks you itself, because one small
+  library can pull a great deal else with it and that is not a decision this installer should
+  make for you. Nothing is bundled: the library comes from
   your own distribution, signed and updated along with everything else, so the download stays
   the size it has always been.
 
