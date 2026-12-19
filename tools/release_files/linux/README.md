@@ -33,7 +33,13 @@ the background is plain black until you add pictures of your own — see "Make i
   - Fedora: `sudo dnf install python3-pillow`
   - Arch / Manjaro: `sudo pacman -S python-pillow`
 
-Nothing else — no other programs to install.
+- **PyQt6**, only if you want the app (the wallpaper itself does not need it):
+  - Kubuntu / Ubuntu / Debian / Mint: `sudo apt install python3-pyqt6`
+  - Fedora: `sudo dnf install python3-pyqt6`
+  - Arch / Manjaro: `sudo pacman -S python-pyqt6`
+
+Nothing else — no other programs to install. The daily wallpaper is drawn by a timer and keeps
+working whether the app is installed, open or closed.
 
 **macOS isn't supported yet.** Most of the program would work as it is; what's missing are the
 Mac-specific parts (setting the wallpaper, screen size, the daily schedule). If you use a Mac
@@ -50,13 +56,37 @@ and would be willing to test it, please open an issue — that's all that's hold
    ```
 
 That's it. Today's wallpaper appears straight away, and a **"Wheel of the Year" folder** appears
-on your desktop holding **Settings**, **Update Wallpaper Now**, **Program folder** (the install
-itself — README, log, `install.sh`) and **Pictures**, which opens onto all four picture folders:
-**Backgrounds**, **Wedges**, **Sabbat ring** and **Centre**. From then on it refreshes every night
-at 00:01 and shortly after you log in (so it catches up if the computer was off or asleep).
+on your desktop holding the **app**, **Settings**, **Program folder** (the install itself —
+README, log, `install.sh`) and **Pictures**, which opens onto all four picture folders:
+**Backgrounds**, **Wedges**, **Sabbat ring** and **Centre**. The app is in your application menu
+too. From then on the wallpaper refreshes every night at 00:01 and shortly after you log in (so
+it catches up if the computer was off or asleep).
 
 The program runs from this folder — nothing is copied anywhere else. **If you move or rename
 this folder, run `./install.sh` again.**
+
+## The app
+
+Open **Wheel of the Year** from the desktop folder or your application menu. It has three pages
+and sits in the system tray while it is open — closing the window leaves it there, and the
+wallpaper changes daily either way.
+
+**Today** shows the wallpaper that is on your screen, which photo it chose and why, and when the
+next automatic redraw is due. **Redraw the wallpaper now** draws today's again and puts it on the
+screen straight away — after adding pictures or changing a setting, rather than waiting for
+midnight.
+
+**Pictures** lists every folder and how full it is, and works out which days of the year ahead
+have no picture at all and would draw plain black. Press **Open** on a folder to see its
+photographs as thumbnails, with today's marked; drag photographs onto the window to add them, or
+choose some and move them to another month or take them out.
+
+**Settings** is `config.toml` with dropdowns, sliders and colour pickers instead of quotation
+marks, and the help under each control is that setting's own comment from the file. **Apply**
+saves and redraws there and then. Hand-editing the file still works exactly as before: saving
+here changes only the lines it has to, and leaves your comments and spacing alone.
+
+Without PyQt6 there is no app, and everything below still works.
 
 ## Make it yours
 
@@ -72,14 +102,19 @@ Everything is controlled by folders — add or delete pictures, nothing else to 
 
 Each folder has its own short README with details.
 
-Use the **Pictures** shortcut to open the right folders — there is a second copy of them in the
-workshop that the wallpaper does not read. After adding pictures, double-click **Update
-Wallpaper Now** rather than waiting until tomorrow.
+Use the app's **Pictures** page, or the **Pictures** shortcut, to open the right folders — there
+is a second copy of them in the workshop that the wallpaper does not read. After adding pictures,
+press **Redraw the wallpaper now** rather than waiting until tomorrow (or run `./update-now.sh`
+from a terminal).
 
 ## Settings
 
-Double-click **Settings** in the "Wheel of the Year" folder on your desktop. It opens
-`config.toml` in your text editor. Change a value, save, then run `./update-now.sh`.
+Double-click **Settings** in the "Wheel of the Year" folder, or open the app and go to its
+Settings page. Change what you like and press **Apply**, which saves and redraws immediately.
+
+Everything there is a line in `config.toml` in this folder, and you can edit that by hand
+instead — the **Open config.toml** button opens it in your text editor. After editing by hand,
+press **Redraw the wallpaper now** in the app, or run `./update-now.sh`.
 
 Nothing you type can break it: if a setting isn't understood, the default is used and a note
 appears in `build/log.txt`.
@@ -89,7 +124,8 @@ appears in `build/log.txt`.
 | `month_names` | Month names on the wheel's outer ring and in the panel: `"norse"` (Haustmánuður), `"modern"` (September) or `"both"` |
 | `accent` | The panel's colour: a name (`"gold"`, `"oxblood"`, `"iron"`, `"bone"`, `"forest"`, `"night"`), your own `"#rrggbb"`, `"season"` (a colour per Sabbat) or `"rotate"` (a different one daily) |
 | `[accents]` | Your own colour for each Sabbat when `accent = "season"` |
-| `corner`, `date_format`, `clock` | Where the panel sits, day-first or month-first dates, 12- or 24-hour times |
+| `corner` | Where the information panel sits: `"auto"` picks whichever of six places disturbs the day's photo least and keeps clear of the wheel, or name one yourself — `"top-left"`, `"top-centre"`, `"top-right"`, `"bottom-left"`, `"bottom-centre"`, `"bottom-right"` |
+| `date_format`, `clock` | Day-first or month-first dates, 12- or 24-hour times |
 | `day_names` | The day of the week in the panel: `"modern"` (Thursday) or `"norse"` (þórsdagr) |
 | `show_countdown` | Adds "Mabon in 3 days" |
 | `countdown_style` | What that line says: `"days"`, `"date"` (Mabon · 22 September) or `"both"` |
@@ -102,8 +138,10 @@ appears in `build/log.txt`.
 | `[location]` | Latitude and longitude for rise/set times. Blank = estimated from your time zone |
 | `hemisphere` | `"auto"`, `"north"` or `"south"` (see below) |
 | `wheel_side` | `"auto"`, `"left"` or `"right"` |
+| `layout` | `"classic"` (default) keeps the wheel over the photo. `"apart"` moves the wheel out towards one edge and slides the picture the other way, overlapping a little, so a photo whose subject is in the middle is not buried under the wheel |
 | `norse_ring`, `almanac_ring`, `zodiac_ring`, `sabbat_ring`, `highlight_strength` | Ring colours and how strongly today's segments light up |
-| `dim`, `text_dim`, `moon_dim`, `wheel_height` | Sizes and how strongly the rest is dimmed |
+| `dim`, `text_dim`, `moon_dim` | How strongly the parts that aren't current are dimmed |
+| `wheel_height` | How big the wheel is, as a fraction of the screen height — between `0.3` and `1.0` |
 | `moon_light` | `"icons"` (default) draws today's moon as one of four stock pictures, which changes about once a week. `"real"` lights the full-moon picture from where the moon actually is, so the shadow creeps across it a little each day, and the panel's moon matches the wheel's. Near full moon and near new moon it barely changes from one day to the next — that is the moon, not a fault |
 | `moon_shadow` | How visible the unlit part is with `moon_light = "real"`. `0` hides it, `1` makes it as bright as the lit part |
 

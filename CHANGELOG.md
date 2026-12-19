@@ -24,6 +24,18 @@ published**: if you are reading this in a downloaded copy, something has gone wr
 
   Name the folder `December` or `12-December`, in any capitalisation — whichever you reach for.
 
+- **The "Update Wallpaper Now" icon is gone.** The app redraws the wallpaper from its Today page
+  and from the tray menu, so a separate icon pointing at a script was one way in too many.
+  Upgrading removes it — from the desktop folder, the application menu and the install folder —
+  rather than leaving it behind pointing at something the README no longer mentions.
+  `update-now.sh` is still there for anyone who prefers a terminal, and still takes `--date`,
+  `--no-set` and `--out` for previewing another day.
+
+- **The README now describes the app.** It had not been rewritten since the app was added: it
+  still said Settings opens a text file, and listed an icon this version removes. It now covers
+  the three pages, the tray, PyQt6 (and that the wallpaper works without it), the new `layout`
+  setting, the six places the panel can sit and the range the wheel size accepts.
+
 - **Fixed: "Redraw the wallpaper now" did not redraw the wallpaper.** The button on the Today
   page — and the same entry in the tray menu — drew the picture into a preview file and left the
   desktop exactly as it was. Pressing it looked like pressing nothing. It now runs the same

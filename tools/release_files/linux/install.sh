@@ -110,19 +110,6 @@ Categories=Settings;
 LAUNCH
 chmod +x "$DIR/Settings.desktop"
 
-# Update now: redraw the wallpaper straight away after adding pictures or changing settings.
-cat > "$DIR/Update Now.desktop" <<LAUNCH
-[Desktop Entry]
-Type=Application
-Name=Update Wallpaper Now (Wheel of the Year)
-Comment=Redraw today's wallpaper with your latest pictures and settings
-Exec="$DIR/update-now.sh"
-Icon=$DIR/app/assets/icons/update.png
-Terminal=false
-Categories=Utility;
-LAUNCH
-chmod +x "$DIR/Update Now.desktop"
-
 # Straight to the pictures: the folders are easy to confuse with any other copy.
 cat > "$DIR/Pictures.desktop" <<LAUNCH
 [Desktop Entry]
@@ -147,10 +134,13 @@ APPS="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
 mkdir -p "$APPS"
 cp "$DIR/Wheel of the Year.desktop" "$APPS/wheel-of-the-year.desktop"
 sed 's/^Name=.*/Name=Wheel of the Year Settings/' "$DIR/Settings.desktop" > "$APPS/wheel-of-the-year-settings.desktop"
-sed 's/^Name=.*/Name=Wheel of the Year Update Now/' "$DIR/Update Now.desktop" > "$APPS/wheel-of-the-year-update.desktop"
 sed 's/^Name=.*/Name=Wheel of the Year Pictures/' "$DIR/Pictures.desktop" > "$APPS/wheel-of-the-year-pictures.desktop"
 chmod +x "$APPS/wheel-of-the-year.desktop" "$APPS/wheel-of-the-year-settings.desktop" \
-         "$APPS/wheel-of-the-year-update.desktop" "$APPS/wheel-of-the-year-pictures.desktop"
+         "$APPS/wheel-of-the-year-pictures.desktop"
+# "Update Now" was its own icon until 1.3.0. The app redraws the wallpaper from the Today page
+# and from the tray, so the icon is one way in too many - and an upgrade must take away what it
+# stops shipping, or the old icon sits there pointing at a script nobody mentions any more.
+rm -f "$APPS/wheel-of-the-year-update.desktop" "$DIR/Update Now.desktop"
 update-desktop-database "$APPS" 2>/dev/null || true
 
 # Everything in one folder on the desktop, so it is all in the same place.
@@ -177,7 +167,6 @@ if [[ -d "$DESKTOP_DIR" ]]; then
     # folder alone, where a .desktop file is just a file - found on the laptop before release.
     ln -sfn "$APPS/wheel-of-the-year.desktop"          "$SHORTCUTS/Wheel of the Year.desktop"
     ln -sfn "$APPS/wheel-of-the-year-settings.desktop" "$SHORTCUTS/Settings.desktop"
-    ln -sfn "$APPS/wheel-of-the-year-update.desktop"   "$SHORTCUTS/Update Wallpaper Now.desktop"
 
     # tidy away the loose icons older versions put straight on the desktop
     rm -f "$DESKTOP_DIR/Wheel of the Year Settings.desktop" "$DESKTOP_DIR/Wheel of the Year Update Now.desktop" \
