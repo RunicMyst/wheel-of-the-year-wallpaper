@@ -41,7 +41,7 @@ MONTH_LABELS = {
 # opposite side of the wheel and the solstice/equinox wedges change season.
 OPPOSITE = {"SAMHAIN": "BELTANE", "BELTANE": "SAMHAIN", "YULE": "LITHA", "LITHA": "YULE",
             "IMBOLC": "LUGHNASADH", "LUGHNASADH": "IMBOLC", "OSTARA": "MABON", "MABON": "OSTARA",
-            "Winter": "Summer", "Summer": "Winter", "Spring": "Autumn", "Autumn": "Spring", "Autum": "Spring"}
+            "Winter": "Summer", "Summer": "Winter", "Spring": "Autumn", "Autumn": "Spring"}
 
 
 def export_many(svg, jobs):
