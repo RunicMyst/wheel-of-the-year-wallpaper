@@ -11,6 +11,16 @@ DEFAULTS = {
         "month_names": "norse",        # norse | modern | both  (outer ring + panel)
         "accent": "gold",              # a name, "#rrggbb", "season" (follows the Sabbat) or "rotate"
         "corner": "auto",              # auto | top-left | top-right | bottom-left | bottom-right
+        # Which of the six places "auto" is allowed to choose from. Desktop icons are not in
+        # the photo, so the scorer cannot see them: an empty corner looks like the quietest
+        # place on the screen precisely because the icons sitting on it are invisible to it.
+        # Only the top two left-hand places are left out. It is tempting to drop the whole
+        # left side, since that is where desktops stack icons - but the panel needs the side
+        # OPPOSITE the wheel, and which side that is changes with every photo. Leave auto only
+        # the right-hand places and a right-hand wheel has nowhere to be: the panel takes
+        # bottom-centre, and the loop below `too_close` then walks the wheel 4px at a time
+        # clear across the screen to get away from it. Watched it happen, 20 December 2026.
+        "auto_corners": ["bottom-right", "bottom-left", "bottom-centre", "top-right"],
         "date_format": "day-first",    # day-first | month-first
         "clock": "12h",                # 12h | 24h
         "day_names": "modern",         # modern | norse  (Thursday / þórsdagr)
@@ -91,6 +101,25 @@ def _check(section, key, value, default, notes):
             '"rotate" or "#rrggbb"')
     if (section, key) == ("panel", "corner") and isinstance(value, str):
         value = value.lower().replace("center", "centre")   # either spelling is welcome
+    if (section, key) == ("panel", "auto_corners"):
+        places = [p for p in CHOICES[("panel", "corner")] if p != "auto"]
+        if isinstance(value, str):          # one place written on its own, not in a list
+            value = [value]
+        if not isinstance(value, list):
+            return bad("expected a list of places like [\"bottom-right\", \"top-right\"]")
+        kept, dropped = [], []
+        for item in value:
+            name = str(item).strip().lower().replace("center", "centre")
+            if name in places and name not in kept:
+                kept.append(name)
+            elif name not in places:
+                dropped.append(str(item))
+        if dropped:
+            notes.append(f"auto_corners: not a place the panel can sit, ignored: "
+                         + ", ".join(repr(d) for d in dropped))
+        if not kept:
+            return bad("no usable places left")
+        return [p for p in places if p in kept]     # canonical order, so ties never wander
     if (section, key) in CHOICES:
         if not isinstance(value, str) or value.lower() not in CHOICES[(section, key)]:
             return bad("expected one of " + ", ".join(CHOICES[(section, key)]))

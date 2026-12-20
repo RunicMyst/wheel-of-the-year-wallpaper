@@ -204,6 +204,55 @@ def main():
                 check("dragging a slider tells the window it moved", not silent,
                       "; ".join(silent))
 
+                # The places automatic may use. Same lesson as the sliders: a control that
+                # does not tell the window it moved leaves Save and Apply dead, and the person
+                # concludes the setting does not work. Checked here rather than trusted.
+                box = settings_ui.PlacesBox('["bottom-right", "top-right"]')
+                check("the tick boxes come up showing what the file says",
+                      box.value() == ["top-right", "bottom-right"], str(box.value()))
+                heard = []
+                box.changed.connect(lambda: heard.append(1))
+                box.boxes["bottom-left"].setChecked(True)
+                check("ticking a place tells the window it moved", len(heard) == 1,
+                      f"heard {len(heard)} time(s)")
+                check("and the new place is in the value",
+                      "bottom-left" in box.value(), str(box.value()))
+                box.boxes["top-right"].setChecked(False)
+                check("unticking one takes it out again",
+                      "top-right" not in box.value() and len(heard) == 2, str(box.value()))
+
+                # What gets written must be a TOML list, not a string that looks like one.
+                written = configedit.toml_value(box.value())
+                check("it is written as a list the file can hold",
+                      written.startswith("[") and written.endswith("]") and '"' in written,
+                      written)
+                check("and reading that back gives the same places",
+                      configedit.toml_list(written) == box.value(), written)
+
+                # Every place offered must be one the wallpaper will actually accept, and
+                # every place the wallpaper accepts must be offered - neither list may drift.
+                from wheel_of_year import compose as drawing
+                offered = [v for v, _ in settings_ui.PlacesBox.PLACES]
+                check("every place offered is one the panel can sit in",
+                      sorted(offered) == sorted(drawing.PANEL_SPOTS),
+                      f"offered {sorted(offered)}")
+                kept = rules._check("panel", "auto_corners", offered,
+                                    rules.DEFAULTS["panel"]["auto_corners"], [])
+                check("ticking all six is accepted whole", sorted(kept) == sorted(offered),
+                      str(kept))
+
+                # Empty is allowed to happen - it must not wipe the setting or crash.
+                for b in box.boxes.values():
+                    b.setChecked(False)
+                check("unticking everything gives an empty list, not an error",
+                      box.value() == [], str(box.value()))
+                note = []
+                fell_back = rules._check("panel", "auto_corners", [],
+                                         rules.DEFAULTS["panel"]["auto_corners"], note)
+                check("which the wallpaper turns back into the default, and says so",
+                      fell_back == rules.DEFAULTS["panel"]["auto_corners"] and note,
+                      note[0] if note else "no note written")
+
     print()
     if fails:
         print(f"FAILED: {len(fails)} check(s) — " + "; ".join(fails))

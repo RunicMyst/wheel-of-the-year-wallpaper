@@ -172,6 +172,51 @@ def main():
         check(f"with the wheel on the {side} the panel keeps clear of it", clear,
               "" if clear else f"chose {spot}, which overlaps the wheel")
 
+    print("\n8. automatic must keep out of the places the person has ruled out")
+    # The bug this section exists for: on 20 December 2026 the panel landed under the desktop
+    # icons on both of Bruce's machines. The top-left corner was bare night sky, so it scored
+    # as the quietest place on the screen — and bare is exactly what a corner full of icons
+    # looks like to a photograph. Nothing here can see icons; the person rules the place out.
+    icons_corner = Image.new("RGB", (W, H), (240, 230, 200))        # whole screen bright...
+    ImageDraw.Draw(icons_corner).rectangle((0, 0, W // 2, H // 2), fill=(6, 6, 8))   # ...but TL
+    cx = int(W * 0.74)      # wheel to the right, so the top-left corner is genuinely free and
+                            # wins on quietness alone rather than being spared by the wheel
+    free = compose.quietest_spot(icons_corner, W, H, panel, {}, margin, cx, cy, R, gap)
+    check("with nothing ruled out it picks the dark top-left, as it did before",
+          free == "top-left", f"chose {free}")
+    allowed = ["bottom-right", "bottom-left", "bottom-centre", "top-right"]
+    got = compose.quietest_spot(icons_corner, W, H, panel, {}, margin, cx, cy, R, gap, allowed)
+    check("ruled out, the quietest place on the screen is not chosen", got != "top-left",
+          f"chose {got}")
+    check("and what it chooses is one the person allowed", got in allowed, f"chose {got}")
+
+    one = compose.quietest_spot(icons_corner, W, H, panel, {}, margin, cx, cy, R, gap,
+                                ["bottom-centre"])
+    check("a single allowed place is always the answer", one == "bottom-centre", f"chose {one}")
+
+    shuffled = ["top-right", "bottom-centre", "bottom-left", "bottom-right"]
+    same = compose.quietest_spot(icons_corner, W, H, panel, {}, margin, cx, cy, R, gap, shuffled)
+    check("ticking the same places in another order changes nothing", same == got,
+          f"{got} then {same}")
+
+    for name, value in (("None", None), ("an empty list", [])):
+        back = compose.quietest_spot(icons_corner, W, H, panel, {}, margin, cx, cy, R, gap, value)
+        check(f"{name} falls back to all six rather than drawing nothing",
+              back in compose.PANEL_SPOTS, f"chose {back!r}")
+
+    # and the shipped default must itself keep off the corner icons live in
+    from wheel_of_year import config
+    default = config.DEFAULTS["panel"]["auto_corners"]
+    check("the default rules out the top-left", "top-left" not in default, str(default))
+    check("the default still leaves automatic a real choice", len(default) >= 3,
+          f"{len(default)} places")
+    check("every default place is one the panel can actually sit in",
+          all(d in compose.PANEL_SPOTS for d in default), str(default))
+    picked_default = compose.quietest_spot(icons_corner, W, H, panel, {}, margin,
+                                           cx, cy, R, gap, default)
+    check("so out of the box, the icon corner is not chosen", picked_default != "top-left",
+          f"chose {picked_default}")
+
     print()
     if fails:
         print(f"FAILED: {len(fails)} check(s) — " + "; ".join(fails))

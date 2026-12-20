@@ -214,4 +214,26 @@ def toml_value(v):
         return "true" if v else "false"
     if isinstance(v, (int, float)):
         return repr(v)
+    if isinstance(v, (list, tuple)):
+        return "[" + ", ".join(toml_value(x) for x in v) + "]"
     return '"' + str(v).replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
+def toml_list(raw):
+    """The names out of a list as the file writes it: ["a", "b"] -> ["a", "b"].
+
+    Deliberately forgiving. Someone hand-editing config.toml may leave a trailing comma, use
+    single quotes, or drop the brackets and write one name on its own; none of that should cost
+    them their setting. Anything that is not a name simply is not one.
+    """
+    raw = (raw or "").strip()
+    if raw.startswith("[") and raw.endswith("]"):
+        raw = raw[1:-1]
+    out = []
+    for part in raw.split(","):
+        part = part.strip()
+        if len(part) >= 2 and part[0] == part[-1] and part[0] in "\"'":
+            part = part[1:-1]
+        if part:
+            out.append(part)
+    return out

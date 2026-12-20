@@ -53,6 +53,22 @@ published**: if you are reading this in a downloaded copy, something has gone wr
   the three pages, the tray, PyQt6 (and that the wallpaper works without it), the new `layout`
   setting, the six places the panel can sit and the range the wheel size accepts.
 
+- **Fixed: automatic could put the panel underneath your desktop icons.** It scores the
+  photograph, and your icons are not in the photograph — so a clear corner reads as the
+  quietest place on the screen for the very reason that makes it the worst one. It landed under
+  a row of icons on both machines here.
+
+  A new setting, **Places automatic may use**, lists the six places with a tick each.
+  Automatic only chooses among the ones you leave ticked, and the top-left and top-centre start
+  unticked, because that is where desktop icons begin on very nearly every desktop there is.
+  Untick wherever yours live, tick them back where they are clear. The boxes grey out if you
+  pin the panel to one place yourself, since automatic is then not choosing anything.
+
+  Nothing can see your icons, and nothing pretends to. Reading them out of the desktop's own
+  settings was tried and rejected: it works only on KDE, only at some display scalings, and
+  when it stops working it does so silently — leaving the panel on your icons again with no
+  sign anything had failed.
+
 - **Fixed: opening the app twice left two moons in the system tray.** Closing the window only
   hides it — the app waits in the tray on purpose, so the Today page stays one click away. But
   the desktop icon, clicked again, started a whole second app: two tray icons, two of

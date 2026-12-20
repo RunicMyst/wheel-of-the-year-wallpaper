@@ -207,15 +207,25 @@ def panel_xy(corner, W, H, panel, edges, margin):
     return px, py
 
 
-def quietest_spot(bg, W, H, panel, edges, margin, cx, cy, R, gap):
-    """Which of the six places disturbs the picture least - what "auto" now means.
+def quietest_spot(bg, W, H, panel, edges, margin, cx, cy, R, gap, allowed=None):
+    """Which of the allowed places disturbs the picture least - what "auto" now means.
 
     Scored on the finished background, so the shading behind the wheel counts: a corner the
     wheel has already darkened is a quiet place for the panel to sit. Landing on the wheel is
     worse than landing on anything else, so that carries a penalty no amount of quiet can beat.
-    Ties go to the first in PANEL_SPOTS, which keeps the same photo giving the same answer."""
-    best, best_score = PANEL_SPOTS[0], None
-    for spot in PANEL_SPOTS:
+    Ties go to the first in PANEL_SPOTS, which keeps the same photo giving the same answer.
+
+    `allowed` is the user's list of places auto may use. It matters because desktop icons are
+    not in the photograph: a bare top-left corner scores as the quietest place on the screen
+    while being the one place every desktop stacks its icons. Nothing here can see them, so the
+    person says where they are not. Found on ODIN and the laptop both, 20 December 2026, with
+    the panel sitting under a row of icons and unreadable.
+
+    Whatever is passed, the search runs in PANEL_SPOTS order, so ticking the same places in a
+    different order can never change the answer."""
+    places = [p for p in PANEL_SPOTS if allowed is None or p in allowed] or list(PANEL_SPOTS)
+    best, best_score = places[0], None
+    for spot in places:
         px, py = panel_xy(spot, W, H, panel, edges, margin)
         box = (max(0, px), max(0, py), min(W, px + panel.width), min(H, py + panel.height))
         if box[2] - box[0] < 8 or box[3] - box[1] < 8:
@@ -382,7 +392,8 @@ def compose(photo_path, wheel_png, st, cfg, edges=None, place=None):
     cy = (top + H - bottom) // 2 - int(20 * scale)
     corner = cfg["panel"]["corner"]
     if corner == "auto":
-        corner = quietest_spot(out, W, H, panel, edges, margin, cx, cy, R, gap)
+        corner = quietest_spot(out, W, H, panel, edges, margin, cx, cy, R, gap,
+                               cfg["panel"].get("auto_corners"))
     px, py = panel_xy(corner, W, H, panel, edges, margin)
 
     def too_close(cx):

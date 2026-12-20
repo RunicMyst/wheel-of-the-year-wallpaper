@@ -17,8 +17,9 @@ from pathlib import Path
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtGui import QColor, QFont
 from PyQt6.QtWidgets import (QApplication, QCheckBox, QColorDialog, QComboBox, QDoubleSpinBox,
-                             QFormLayout, QFrame, QHBoxLayout, QLabel, QMessageBox, QPushButton,
-                             QScrollArea, QSlider, QSpinBox, QTabWidget, QVBoxLayout, QWidget)
+                             QFormLayout, QFrame, QGridLayout, QHBoxLayout, QLabel, QMessageBox,
+                             QPushButton, QScrollArea, QSlider, QSpinBox, QTabWidget,
+                             QVBoxLayout, QWidget)
 
 from . import configedit
 
@@ -29,6 +30,7 @@ from . import configedit
 #   colour  — a colour button; blank means "leave it as painted"
 #   accent  — the panel's accent: a named colour, a season rule, or one of your own
 #   auto    — "work it out" or a number (screen width and height)
+#   places  — six tick boxes laid out like the screen, for the places "auto" may use
 PANEL = [
     ("month_names", "choice", [("norse", "Norse — Mörsugur"), ("modern", "English — December"),
                                ("both", "Both — Mörsugur-December")]),
@@ -40,6 +42,7 @@ PANEL = [
                           ("top-left", "Top left"), ("top-centre", "Top centre"),
                           ("top-right", "Top right"), ("bottom-left", "Bottom left"),
                           ("bottom-centre", "Bottom centre"), ("bottom-right", "Bottom right")]),
+    ("auto_corners", "places", None),
     ("accent", "accent", None),
     ("show_zodiac", "toggle", None),
     ("show_illumination", "toggle", None),
@@ -93,6 +96,7 @@ NAMED = ["gold", "oxblood", "iron", "bone", "forest", "night"]
 LABELS = {
     "month_names": "Month names", "day_names": "Day names", "date_format": "Date",
     "clock": "Clock", "corner": "Where the panel sits", "accent": "Accent colour",
+    "auto_corners": "Places automatic may use",
     "show_zodiac": "Show the zodiac sign", "show_illumination": "Show how lit the moon is",
     "show_countdown": "Show the countdown to the next Sabbat", "countdown_style": "Countdown",
     "show_moon_times": "Show moonrise and moonset", "show_sun_times": "Show sunrise and sunset",
@@ -112,6 +116,45 @@ LABELS = {
 
 def unquote(v):
     return v[1:-1] if len(v) >= 2 and v[0] == v[-1] and v[0] in "\"'" else v
+
+
+class PlacesBox(QWidget):
+    """The places "auto" is allowed to choose from, laid out the way the screen is.
+
+    Six tick boxes in two rows of three, so the control is a little map of the screen rather
+    than a list to read. The reason this exists at all: desktop icons are not in the photograph.
+    The scorer sees an empty top-left corner and calls it the quietest place on the screen,
+    which is exactly where every desktop stacks its icons — Bruce had the panel land under a row
+    of them on both machines on 20 December 2026. Nothing in a photo can reveal that, so the
+    person tells us instead.
+
+    Untick everything and the wallpaper falls back to all six rather than drawing nothing. The
+    hint below the boxes says so, so that is a stated behaviour and not a surprise.
+    """
+
+    changed = pyqtSignal()
+    PLACES = [("top-left", "Top left"), ("top-centre", "Top centre"), ("top-right", "Top right"),
+              ("bottom-left", "Bottom left"), ("bottom-centre", "Bottom centre"),
+              ("bottom-right", "Bottom right")]
+
+    def __init__(self, raw=""):
+        super().__init__()
+        on = configedit.toml_list(raw)
+        grid = QGridLayout(self)
+        grid.setContentsMargins(0, 0, 0, 0)
+        grid.setHorizontalSpacing(14)
+        grid.setVerticalSpacing(2)
+        self.boxes = {}
+        for i, (value, text) in enumerate(self.PLACES):
+            b = QCheckBox(text)
+            b.setChecked(value in on)
+            b.toggled.connect(self.changed)
+            self.boxes[value] = b
+            grid.addWidget(b, i // 3, i % 3)
+
+    def value(self):
+        """In the order the screen reads, not the order they were ticked."""
+        return [v for v, b in self.boxes.items() if b.isChecked()]
 
 
 class ColourButton(QPushButton):
@@ -307,6 +350,7 @@ class Settings(QWidget):
         for title, section, spec in TABS:
             tabs.addTab(self._tab(section, spec), title)
         tabs.addTab(self._screen_tab(), "Screen")
+        self._follow_corner()
         page.addWidget(tabs)
 
         note = QLabel("Sabbat names, your own dates, Sabbat colours and how many days each "
@@ -344,6 +388,24 @@ class Settings(QWidget):
         which is exactly what the wallpaper itself would use."""
         raw = self.values.get((section, key), self.defaults.get((section, key), ""))
         return unquote(raw)
+
+    def _follow_corner(self):
+        """The tick boxes only mean anything while the panel is set to automatic.
+
+        Greyed out rather than hidden: someone who has pinned the panel to one corner can still
+        see what automatic would be allowed to do if they turned it back on, which is the whole
+        reason they might turn it back on.
+        """
+        corner = self.fields.get(("panel", "corner"), (None, None))[1]
+        places = self.fields.get(("panel", "auto_corners"), (None, None))[1]
+        if corner is None or places is None:
+            return
+
+        def follow():
+            places.setEnabled(corner.currentData() == "auto")
+
+        corner.currentIndexChanged.connect(follow)
+        follow()
 
     def _tab(self, section, spec):
         inner = QWidget()
@@ -393,6 +455,9 @@ class Settings(QWidget):
             return w
         if kind == "number":
             return NumberBox(now, *opts)
+        if kind == "places":
+            return PlacesBox(self.values.get((section, key),
+                                             self.defaults.get((section, key), "")))
         if kind == "colour":
             return ColourButton(now)
         if kind == "accent":

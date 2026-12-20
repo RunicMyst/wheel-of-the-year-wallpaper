@@ -131,7 +131,8 @@ appears in `build/log.txt`.
 | `month_names` | Month names on the wheel's outer ring and in the panel: `"norse"` (Haustmánuður), `"modern"` (September) or `"both"` |
 | `accent` | The panel's colour: a name (`"gold"`, `"oxblood"`, `"iron"`, `"bone"`, `"forest"`, `"night"`), your own `"#rrggbb"`, `"season"` (a colour per Sabbat) or `"rotate"` (a different one daily) |
 | `[accents]` | Your own colour for each Sabbat when `accent = "season"` |
-| `corner` | Where the information panel sits: `"auto"` picks whichever of six places disturbs the day's photo least and keeps clear of the wheel, or name one yourself — `"top-left"`, `"top-centre"`, `"top-right"`, `"bottom-left"`, `"bottom-centre"`, `"bottom-right"` |
+| `corner` | Where the information panel sits: `"auto"` picks whichever of the places below disturbs the day's photo least and keeps clear of the wheel, or name one yourself — `"top-left"`, `"top-centre"`, `"top-right"`, `"bottom-left"`, `"bottom-centre"`, `"bottom-right"` |
+| `auto_corners` | Which of those six `"auto"` is allowed to choose from. **Your desktop icons are not in the photograph**, so nothing in the program can see them — an empty top-left corner scores as the quietest place on the screen while being exactly where most desktops stack their icons. Take out the places your icons live and automatic will leave them alone. **The top two left-hand places are left out to begin with**, because that is where desktops stack icons first — add them back if your corner there is clear, and take out `"bottom-left"` as well if your icons run right down the side. Only used when `corner = "auto"`; an empty list means all six rather than none |
 | `date_format`, `clock` | Day-first or month-first dates, 12- or 24-hour times |
 | `day_names` | The day of the week in the panel: `"modern"` (Thursday) or `"norse"` (þórsdagr) |
 | `show_countdown` | Adds "Mabon in 3 days" |
@@ -198,6 +199,10 @@ your desktop settings. Then delete this folder if you like.
   Run `./install.sh` again if it isn't listed as active.
 - **The corner panel is hidden behind a taskbar:** on KDE this is detected automatically. On
   other desktops, set a smaller `wheel_height` or tell us which desktop you use.
+- **The panel is sitting on top of my desktop icons:** your icons are not in the photograph, so
+  automatic cannot see them — a clear corner looks like the best place precisely because it is
+  empty. In Settings, under **Places automatic may use**, untick the places your icons live; or
+  set `corner` to the one place you want and automatic stops choosing altogether.
 - **Blurry background:** the photo is smaller than your screen. Use a bigger photo.
 
 ## If something goes wrong

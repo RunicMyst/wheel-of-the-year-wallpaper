@@ -25,6 +25,17 @@ corner = "auto"         # where the information panel sits:
                         #   "top-left", "top-centre", "top-right",
                         #   "bottom-left", "bottom-centre" or "bottom-right" to choose yourself
                         # ("center" is accepted for "centre")
+auto_corners = ["bottom-right", "bottom-left", "bottom-centre", "top-right"]
+                        # which of the six places "auto" is allowed to choose from. Your
+                        # desktop icons are not in the photograph, so nothing here can see
+                        # them: a corner full of icons looks like the quietest place on the
+                        # screen for the very reason that makes it the worst one.
+                        # The two top left-hand places are left out to begin with, because
+                        # that is where desktops stack icons first. Add "top-left" and
+                        # "top-centre" back if your own corner there is clear, and take out
+                        # "bottom-left" if your icons run right down the side of the screen.
+                        # Only used when corner = "auto"; ignored otherwise. If the list
+                        # ends up empty, all six are used rather than none.
 date_format = "day-first"   # "day-first" (Sunday · 20 September 2026)
                             # "month-first" (Sunday · September 20, 2026)
 clock = "12h"           # "12h" (3:42 PM) or "24h" (15:42)
