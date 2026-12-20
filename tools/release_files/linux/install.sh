@@ -64,6 +64,67 @@ offer() {
     return 0
 }
 
+# An app already sitting in the tray keeps running the code it started with, so an upgrade
+# never reaches it. Since 1.3.0 that is quieter rather than louder: a second copy hands over to
+# the first, so clicking the desktop icon raises the OLD window and nothing looks wrong at all.
+# Found on ODIN, 20 December 2026 - a Settings window missing a setting that was already on
+# disk, for twelve hours. Matching the full path means another install's app is left alone.
+# pgrep -f alone is NOT enough: it matches any command line that merely CONTAINS the path, so
+# `kate .../app/app.py`, a `less`, or a shell whose command text mentions it would all count -
+# and answering yes would then send SIGTERM to the person's text editor. Found by the laptop,
+# 20 December 2026, before this shipped. So each candidate is checked against its own argv in
+# /proc: argv[0] must be a python, and our app.py must appear before any OTHER .py. That one
+# rule covers everything - `python3 -u app.py` and `python3 -X dev app.py` both count, because
+# flags and their values are simply not .py files, while `python3 something_else.py app.py`
+# stops at something_else.py. Trying to reason about which flags take a value was the first
+# attempt and had a hole in it; the laptop found that too.
+running_app() {
+    local pid args a
+    for pid in $(pgrep -f "$DIR/app/app.py" 2>/dev/null || true); do
+        [[ -r "/proc/$pid/cmdline" ]] || continue          # it may have exited just now
+        mapfile -d '' -t args < "/proc/$pid/cmdline" 2>/dev/null || continue
+        [[ ${#args[@]} -ge 2 ]] || continue
+        [[ "${args[0]##*/}" == python* ]] || continue
+        for a in "${args[@]:1}"; do
+            [[ "$a" == "$DIR/app/app.py" ]] && { echo "$pid"; break; }
+            [[ "$a" == *.py ]] && break                    # a different script: not our app
+        done
+    done
+    return 0
+}
+
+# Offer to close it, on the same terms as the offers above: silent when there is nothing to
+# say, no prompt where nobody can answer, no by default, and honest about what happened.
+offer_restart() {
+    local pids answer="" p
+    pids="$(running_app)"
+    [[ -n "$pids" ]] || return 0
+    echo
+    echo "The app is still running from before this update, so it is still the old version."
+    echo "A running program does not pick up new files. Opening it from the tray, or from the"
+    echo "desktop icon, shows you that same old window."
+    if [[ ! -t 0 ]]; then
+        echo "  Quit it from its tray menu and open it again to get this version."
+        return 0
+    fi
+    read -r -t 120 -p "  Close it now? Anything unsaved in its Settings window would be lost.  [y/N] " answer || true
+    case "$answer" in
+        [Yy]*) ;;
+        *) echo "  Left alone. Quit it from its tray menu whenever you like."; return 0 ;;
+    esac
+    for p in $pids; do kill "$p" 2>/dev/null || true; done
+    for _ in 1 2 3 4 5 6 7 8 9 10; do
+        [[ -n "$(running_app)" ]] || break
+        sleep 0.3
+    done
+    if [[ -n "$(running_app)" ]]; then
+        echo "  It did not close. Quit it from its tray menu instead."
+        return 0
+    fi
+    echo "  Closed. Open it again from the desktop folder or your application menu."
+    return 0
+}
+
 if [[ "${1:-}" == "--remove" ]]; then
     systemctl --user disable --now "$NAME.timer" 2>/dev/null || true
     rm_ours "$UNIT_DIR/$NAME.service" "$UNIT_DIR/$NAME.timer" "$DIR/Wheel of the Year.desktop" "$DIR/Settings.desktop" "$DIR/Update Now.desktop" "$DIR/Pictures.desktop"
@@ -223,9 +284,17 @@ if [[ -d "$DESKTOP_DIR" ]]; then
 fi
 
 systemctl --user daemon-reload
+
+# Show what THIS install drew, and nothing else. `tail -n 3` showed the last three lines of the
+# log whatever they were, so on an upgrade the previous night's run appeared above our own and
+# read as part of the install - the laptop's transcript opened with a "wallpaper set" from
+# 00:01:48, hours earlier. Found by watching a real install, 20 December 2026. Counting first
+# and printing only what was added says exactly as much as happened and no more.
+log_was=0
+if [[ -f "$DIR/build/log.txt" ]]; then log_was=$(wc -l < "$DIR/build/log.txt"); fi
 systemctl --user enable --now "$NAME.timer"
 systemctl --user start "$NAME.service" || true
-tail -n 3 "$DIR/build/log.txt" 2>/dev/null || true
+if [[ -f "$DIR/build/log.txt" ]]; then tail -n +$((log_was + 1)) "$DIR/build/log.txt" || true; fi
 echo
 echo "Wheel of the Year @VERSION@"
 echo "Installed. The wallpaper refreshes every night at 00:01 and shortly after you log in."
@@ -239,3 +308,4 @@ echo "They are in the application menu too: search for \"Wheel of the Year\"."
 offer PyQt6 "The app window needs PyQt6, which isn't installed. The wallpaper itself does not:
 it changes every day either way, and config.toml can be edited by hand." \
       python3-pyqt6 python3-pyqt6 python-pyqt6 || true
+offer_restart

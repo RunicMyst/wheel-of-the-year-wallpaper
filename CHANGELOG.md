@@ -53,6 +53,13 @@ published**: if you are reading this in a downloaded copy, something has gone wr
   the three pages, the tray, PyQt6 (and that the wallpaper works without it), the new `layout`
   setting, the six places the panel can sit and the range the wheel size accepts.
 
+- **The installer offers to close the app if it is still running from before the update.**
+  A running program keeps the code it started with, so an update never reaches an app already
+  sitting in your tray — and opening it from the tray or the icon brings that same old window
+  back, which looks exactly like an update that worked. It is now pointed out and offered,
+  rather than left for you to work out. Say no and nothing is touched; quit it from the tray
+  whenever suits you.
+
 - **Fixed: automatic could put the panel underneath your desktop icons.** It scores the
   photograph, and your icons are not in the photograph — so a clear corner reads as the
   quietest place on the screen for the very reason that makes it the worst one. It landed under

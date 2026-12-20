@@ -182,6 +182,11 @@ Unpack the new folder over the old one and run `./install.sh` again. Your photos
 (`config.toml`) and your log are kept — only the program inside `app/` is replaced.
 `config.default.toml` always shows the current defaults, in case a new setting appears.
 
+**If the app is sitting in your system tray, quit it from there afterwards and open it again.**
+A running program keeps the code it started with, so the update does not reach it — and opening
+it from the tray or the desktop icon only brings that same old window back, which looks exactly
+like a program that updated fine. The installer notices this and offers to close it for you.
+
 ## Remove
 
 ```bash
@@ -199,6 +204,8 @@ your desktop settings. Then delete this folder if you like.
   Run `./install.sh` again if it isn't listed as active.
 - **The corner panel is hidden behind a taskbar:** on KDE this is detected automatically. On
   other desktops, set a smaller `wheel_height` or tell us which desktop you use.
+- **The new version looks exactly like the old one:** the app was in your tray while you
+  updated, so it is still running the old code. Quit it from its tray menu and open it again.
 - **The panel is sitting on top of my desktop icons:** your icons are not in the photograph, so
   automatic cannot see them — a clear corner looks like the best place precisely because it is
   empty. In Settings, under **Places automatic may use**, untick the places your icons live; or
