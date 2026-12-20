@@ -8,6 +8,7 @@ closed, killed or simply never started again. So this is a window onto the thing
 Closing the window leaves the app in the system tray; quitting from the tray closes it properly.
 Either way the wallpaper keeps changing every day.
 """
+import os
 import subprocess
 import sys
 from datetime import date, timedelta
@@ -15,6 +16,10 @@ from pathlib import Path
 
 from PyQt6.QtCore import Qt, QThread, QTimer, pyqtSignal
 from PyQt6.QtGui import QAction, QIcon, QPixmap
+try:    # ships with PyQt6 on Kubuntu and Fedora alike; if a distro ever splits it out, go on
+    from PyQt6.QtNetwork import QLocalServer, QLocalSocket
+except ImportError:     # pragma: no cover - only on a build that ships PyQt6 without QtNetwork
+    QLocalServer = QLocalSocket = None
 from PyQt6.QtWidgets import (QApplication, QFrame, QGridLayout, QHBoxLayout, QLabel, QMainWindow,
                              QMenu, QMessageBox, QPushButton, QScrollArea, QSizePolicy,
                              QStackedWidget, QSystemTrayIcon, QVBoxLayout, QWidget)
@@ -506,13 +511,61 @@ class WheelApp(QMainWindow):
                               self.icon(), 4000)
 
 
+def socket_name():
+    """One name per user, so two people logged into the same machine get a tray icon each."""
+    who = os.getuid() if hasattr(os, "getuid") else os.environ.get("USERNAME", "user")
+    return f"wheel-of-the-year-{who}"
+
+
+def hand_over(name):
+    """Ask a copy that is already running to come to the front. True if one answered.
+
+    Closing the window only hides it, so without this a second click on the desktop icon starts
+    a whole second app and leaves two moons sitting in the tray. Seen on ODIN, 19 December 2026.
+    A socket beats a lock file here: a lock file left behind by a crash looks exactly like a
+    running app, while nothing answers on a dead socket.
+    """
+    if QLocalSocket is None:
+        return False        # no QtNetwork: behave as the app did before, second copy and all
+    s = QLocalSocket()
+    s.connectToServer(name)
+    if not s.waitForConnected(500):
+        return False
+    s.write(b"show")
+    s.waitForBytesWritten(500)
+    s.disconnectFromServer()
+    return True
+
+
+def listen(name, w):
+    """Answer the next copy that starts: show this window instead of letting it open its own."""
+    if QLocalServer is None:
+        return None
+    QLocalServer.removeServer(name)   # a crash leaves the old socket behind; nothing is on it
+    server = QLocalServer()
+    server.listen(name)
+
+    def knock():
+        conn = server.nextPendingConnection()
+        if conn is not None:
+            conn.disconnectFromServer()
+        w.show_window()
+
+    server.newConnection.connect(knock)
+    return server   # the caller must keep this, or Python collects it and the door shuts
+
+
 def main(home):
     app = QApplication(sys.argv)
+    name = socket_name()
+    if hand_over(name):
+        return 0            # a copy was already running and has just shown itself
     app.setApplicationName("Wheel of the Year")
     app.setApplicationDisplayName("Wheel of the Year")
     app.setStyleSheet(theme.stylesheet())
     app.setQuitOnLastWindowClosed(False)   # closing the window leaves it in the tray
     w = WheelApp(home)
+    server = listen(name, w)               # noqa: F841 - held open for the life of the app
     w.show()
     QTimer.singleShot(200, w.today.refresh)
     return app.exec()

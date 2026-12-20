@@ -75,7 +75,8 @@ this folder, run `./install.sh` again.**
 
 Open **Wheel of the Year** from the desktop folder or your application menu. It has three pages
 and sits in the system tray while it is open — closing the window leaves it there, and the
-wallpaper changes daily either way.
+wallpaper changes daily either way. Opening it again brings that window back rather than
+starting a second copy; **Quit** in the tray menu closes it properly.
 
 **Today** shows the wallpaper that is on your screen, which photo it chose and why, and when the
 next automatic redraw is due. **Redraw the wallpaper now** draws today's again and puts it on the

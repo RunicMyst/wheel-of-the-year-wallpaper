@@ -53,6 +53,16 @@ published**: if you are reading this in a downloaded copy, something has gone wr
   the three pages, the tray, PyQt6 (and that the wallpaper works without it), the new `layout`
   setting, the six places the panel can sit and the range the wheel size accepts.
 
+- **Fixed: opening the app twice left two moons in the system tray.** Closing the window only
+  hides it — the app waits in the tray on purpose, so the Today page stays one click away. But
+  the desktop icon, clicked again, started a whole second app: two tray icons, two of
+  everything, and no way to tell which was which.
+
+  Opening it again now brings the window you already have to the front, which is what clicking
+  an icon should do. The second copy never builds a window at all; it bows out in under a tenth
+  of a second. A copy that was killed rather than quitted leaves nothing in the way — the next
+  one simply takes the name back.
+
 - **Fixed: "Redraw the wallpaper now" did not redraw the wallpaper.** The button on the Today
   page — and the same entry in the tray menu — drew the picture into a preview file and left the
   desktop exactly as it was. Pressing it looked like pressing nothing. It now runs the same
