@@ -78,6 +78,12 @@ offer() {
 # flags and their values are simply not .py files, while `python3 something_else.py app.py`
 # stops at something_else.py. Trying to reason about which flags take a value was the first
 # attempt and had a hole in it; the laptop found that too.
+#
+# Known and accepted: `python3 -m py_compile .../app/app.py` and `python3 -c '...'
+# .../app/app.py` still count, because -m and -c swallow their argument and are not .py files.
+# Narrowing that means reasoning about which flags consume what - the approach that already
+# leaked twice here - to close a window of milliseconds in which nothing is at stake. Left as
+# it is, on purpose.
 running_app() {
     local pid args a
     for pid in $(pgrep -f "$DIR/app/app.py" 2>/dev/null || true); do
