@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Redraw today's wallpaper right now (e.g. after adding pictures or changing settings).
-# Double-click the "Update Now" icon, or run this from a terminal.
+# Run this from a terminal. The app's Today page has a button that does the same thing.
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 out="$(python3 "$DIR/app/wheel-of-the-year.py" "$@" 2>&1)"
 status=$?

@@ -38,8 +38,10 @@ line of `build/log.txt`, so you can always tell which copy someone is running.
   package manager prints advice rather than asking; and the question itself times out after two
   minutes and reads as no.
 
-- **The "Update Wallpaper Now" icon is gone.** The app redraws the wallpaper from its Today page
-  and from the tray menu, so a separate icon pointing at a script was one way in too many.
+- **The "Update Wallpaper Now" icon is gone on Linux.** The app redraws the wallpaper from its
+  Today page and from the tray menu, so a separate icon pointing at a script was one way in too
+  many. **Windows keeps it**, and should: there is no app window there yet, so the icon is still
+  the way to redraw. (1.3.0 said this without naming the platform, which was wrong for Windows.)
   Upgrading removes it — from the desktop folder, the application menu and the install folder —
   rather than leaving it behind pointing at something the README no longer mentions.
   `update-now.sh` is still there for anyone who prefers a terminal, and still takes `--date`,

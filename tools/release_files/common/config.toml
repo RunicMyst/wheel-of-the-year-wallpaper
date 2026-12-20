@@ -1,6 +1,8 @@
 # Wheel of the Year wallpaper - settings  (version @VERSION@)
 #
-# Change a value, save the file, then run "Update Wallpaper Now" to see it.
+# Change a value, save the file, then redraw to see it: press Apply in the app's Settings,
+# or "Redraw the wallpaper now" on its Today page. Without the app, run ./update-now.sh
+# on Linux or double-click "Update Wallpaper Now.cmd" on Windows. Or wait for tonight.
 # Delete a line to go back to its default. Keep the quotation marks where they are.
 # If something here is wrong, the wallpaper still works: it uses the default instead and
 # writes a note in build/log.txt saying what it didn't understand.

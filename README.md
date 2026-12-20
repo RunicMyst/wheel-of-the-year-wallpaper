@@ -46,8 +46,9 @@ one window with three pages:
   of quotation marks. **Apply** saves it and redraws the wallpaper there and then.
 
 Closing the window leaves the app in the system tray; quitting from the tray closes it properly.
-The desktop folder also keeps its plain shortcuts — **Pictures**, **Settings** and
-**Update Wallpaper Now** — for when you would rather not open the app at all.
+The desktop folder also keeps its plain shortcuts — **Pictures** and **Settings** — for when
+you would rather not open the app at all. On Windows there is no app window yet, so the folder
+keeps **Update Wallpaper Now** there instead, and that is how you redraw.
 
 The wallpaper refreshes every night just after midnight whether the app is running, closed, or
 has never been opened, and catches up when you next switch the computer on if it was off.
