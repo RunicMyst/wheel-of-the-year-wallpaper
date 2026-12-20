@@ -1,7 +1,7 @@
 """One picture folder, shown inside the app's own window instead of handing it to Dolphin.
 
 A file manager shows files; this shows *pictures*, in the folder the wheel will actually draw
-them from, and lets the three things Bruce actually does to them happen here: put pictures in,
+them from, and lets the three things anyone actually does to them happen here: put pictures in,
 move them to another month, take them out again. Anything beyond that — renaming, sorting,
 copying between discs — is still a file manager's job, so there is a button for that too.
 

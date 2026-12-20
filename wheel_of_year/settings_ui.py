@@ -124,7 +124,7 @@ class PlacesBox(QWidget):
     Six tick boxes in two rows of three, so the control is a little map of the screen rather
     than a list to read. The reason this exists at all: desktop icons are not in the photograph.
     The scorer sees an empty top-left corner and calls it the quietest place on the screen,
-    which is exactly where every desktop stacks its icons — Bruce had the panel land under a row
+    which is exactly where every desktop stacks its icons — the panel landed under a row
     of them on both machines on 20 December 2026. Nothing in a photo can reveal that, so the
     person tells us instead.
 

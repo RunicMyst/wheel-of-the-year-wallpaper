@@ -120,7 +120,7 @@ def main():
     print("\n6. today's moon must not be cut off by the edge of the picture")
     # The moon ring runs right to the rim of the wheel, and today's moon is drawn bigger than
     # its slot, so at eight of the forty-eight slots it hung over the edge and was sliced off
-    # square. Bruce spotted it as "a flat spot on top of the full moon". Everything here is
+    # square. Reported as "a flat spot on top of the full moon". Everything here is
     # measured on a real render, so removing the margin from wheel.py makes these fail.
     bad, worst, moon_img = 0, None, None
     for scale in (1.0, 1.3, 2.0, 3.0):

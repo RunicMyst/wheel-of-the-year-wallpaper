@@ -7,8 +7,8 @@ Exits 1 if anything fails, so it can be run before a release without reading the
 
 Closing the app's window only hides it — the app stays in the tray on purpose, so the Today
 page is one click away. The cost of that is that the desktop icon, run again, used to start a
-whole second app: two processes, two tray icons, two of everything. Bruce hit exactly that on
-ODIN on 19 December 2026 and sent a picture of the two moons sitting side by side.
+whole second app: two processes, two tray icons, two of everything. That happened on ODIN on
+19 December 2026: two moons were left sitting side by side in the tray.
 
 The fix is a local socket. The second copy knocks; the first answers by showing its window;
 the second exits without ever building a window or a tray icon. What matters, and what is

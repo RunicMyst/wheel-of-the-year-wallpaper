@@ -174,8 +174,8 @@ def main():
 
     print("\n8. automatic must keep out of the places the person has ruled out")
     # The bug this section exists for: on 20 December 2026 the panel landed under the desktop
-    # icons on both of Bruce's machines. The top-left corner was bare night sky, so it scored
-    # as the quietest place on the screen — and bare is exactly what a corner full of icons
+    # icons on both of this project's machines. The top-left corner was bare night sky, so it
+    # scored as the quietest place on the screen — and bare is exactly what a corner full of icons
     # looks like to a photograph. Nothing here can see icons; the person rules the place out.
     icons_corner = Image.new("RGB", (W, H), (240, 230, 200))        # whole screen bright...
     ImageDraw.Draw(icons_corner).rectangle((0, 0, W // 2, H // 2), fill=(6, 6, 8))   # ...but TL

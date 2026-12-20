@@ -1,4 +1,4 @@
-"""Iron and Ember — the same colours Seiðr 3D uses, so Bruce's two apps look like a pair.
+"""Iron and Ember — the same colours Seiðr 3D uses, so the two apps look like a pair.
 
 Copied from `seidr/config/themes/iron-and-ember.toml` (blackened iron, hue 214°, with an ember
 accent) rather than read from it: the two projects ship separately and neither should stop
@@ -26,7 +26,7 @@ IRON_AND_EMBER = {
     "active": "#2a1e18",         # behind the thing in use
     "rune": "#4a3024",           # the faint rune band
     "failed": "#e0533a",         # something that could not be done
-    "needs-repair": "#e8a23a",   # something waiting for Bruce
+    "needs-repair": "#e8a23a",   # something waiting for you
 }
 
 
