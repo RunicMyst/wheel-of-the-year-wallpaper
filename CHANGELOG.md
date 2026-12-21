@@ -3,6 +3,30 @@
 Newest first. Version numbers appear in the zip name, at the top of the README, and on every
 line of `build/log.txt`, so you can always tell which copy someone is running.
 
+## 1.4.0-rc4 — 20 December 2026  (Windows test build, not a finished release)
+
+rc3 installed cleanly and the app window opened on Windows for the first time. Four things came
+out of watching it work.
+
+- **It will no longer install from inside the zip.** Windows lets you open a .zip and run things
+  straight out of it, unpacking to a temporary folder that Windows later deletes. Everything
+  looked right — the task registered, the shortcuts appeared, the wallpaper was drawn and set —
+  and the whole install would have quietly evaporated within days, leaving a scheduled task
+  pointing at nothing. It now stops before registering anything and explains how to extract the
+  folder first.
+
+- **The wallpaper is drawn at the screen's real size again.** On a 1920x1080 laptop at 150%
+  scaling, Windows told the program the screen was 1280x720, so the wallpaper was drawn small
+  and stretched back up — soft, on a screen that could have had every pixel. It now asks the
+  display directly, which answers in true pixels whatever Windows thinks the program knows.
+
+- **The Today page can tell you when the next redraw is due on Windows.** It used to ask systemd,
+  which does not exist there, and reported "Could not ask about the daily timer" — true, useless,
+  and alarming when the task was registered and working. It now asks Task Scheduler.
+
+- **No more "Samhain Â·" and "MÃ¶rsugur".** The log is UTF-8; the installer was printing it as
+  though it were not.
+
 ## 1.4.0-rc3 — 20 December 2026  (Windows test build, not a finished release)
 
 - **Fixed: the window could open with its buttons below the bottom of the screen.** Both windows

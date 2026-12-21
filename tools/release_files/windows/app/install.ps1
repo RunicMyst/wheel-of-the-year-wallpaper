@@ -3,6 +3,11 @@
 # was off, plus at log-on. No administrator rights needed.
 $ErrorActionPreference = 'Stop'
 
+# The log is written as UTF-8 by Python and is full of Samhain ·, Mörsugur and Vegvísir. Without
+# this the console renders them as "Samhain Â·", "MÃ¶rsugur", "VegvÃ­sir" - the install looks
+# broken when it is only being read in the wrong alphabet.
+try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
+
 # If anything below fails, say something a person can act on. rc1 stopped halfway and all it
 # showed was a .NET InvalidCastException and a stack trace - true, and no use to anyone. The
 # shortcuts are deliberately made BEFORE the wallpaper is drawn: if drawing fails because of a
@@ -31,6 +36,33 @@ $Name   = 'Wheel of the Year Wallpaper'
 $Startup = Join-Path ([Environment]::GetFolderPath('Startup')) "$Name.lnk"
 
 if (-not (Test-Path $Pyw)) { throw "Can't find $Pyw - please unzip the whole folder first." }
+
+# Explorer will happily open a .zip and run things from inside it, unpacking to a folder under
+# Temp that Windows deletes again on its own schedule. Everything then LOOKS right - the task
+# registers, the shortcuts appear, the wallpaper is drawn and set - and days later the whole
+# thing has silently evaporated, with a scheduled task pointing at nothing. Seen for real: the
+# wallpaper was written to
+#   ...\AppData\Local\Temp\<guid>_Wheel.of.the.Year.-.Windows.10-11.v1.4.0-rc3.zip.e74\...
+# Refuse here, before a single thing is registered, because a half-life install that appears to
+# work is worse than one that will not start.
+$TempDir = [System.IO.Path]::GetTempPath().TrimEnd('\')
+if ($App.ToLower().StartsWith($TempDir.ToLower()) -or $App -match '\.zip') {
+    Write-Host ''
+    Write-Host 'Please unzip the folder before installing.'
+    Write-Host ''
+    Write-Host 'This is running from inside the zip file, or from a temporary folder that'
+    Write-Host 'Windows clears out on its own. Anything installed from here would look fine'
+    Write-Host 'today and quietly stop working once that folder goes.'
+    Write-Host ''
+    Write-Host 'Right-click the .zip and choose "Extract All...", pick somewhere you will keep'
+    Write-Host '(C:\Users\<you>\Pictures is ideal, and not inside OneDrive), then open the'
+    Write-Host 'folder that comes out and double-click Install.cmd in there.'
+    Write-Host ''
+    Write-Host 'Nothing has been installed or changed.'
+    Write-Host ''
+    Write-Host "  it is running from: $App"
+    exit 1
+}
 
 # First install: start from the default settings. Later updates keep the ones you have.
 $Root0 = Split-Path -Parent $App
@@ -147,11 +179,11 @@ foreach ($old in @('Wheel of the Year Settings.lnk', 'Wheel of the Year Update N
 # for the last three therefore showed a line from a previous day on every upgrade.
 $log = Join-Path (Split-Path -Parent $App) 'build\log.txt'
 $was = 0
-if (Test-Path $log) { $was = @(Get-Content $log).Count }
+if (Test-Path $log) { $was = @(Get-Content $log -Encoding UTF8).Count }
 
 Write-Host 'Drawing today''s wallpaper...'
 Start-Process -FilePath $Pyw -ArgumentList "`"$Script`"" -WorkingDirectory $App -Wait
-if (Test-Path $log) { Get-Content $log | Select-Object -Skip $was }
+if (Test-Path $log) { Get-Content $log -Encoding UTF8 | Select-Object -Skip $was }
 Write-Host ''
 Write-Host 'Wheel of the Year @VERSION@'
 Write-Host 'Installed. The wallpaper now refreshes every night at 00:01 and when you log in.'

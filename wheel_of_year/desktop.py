@@ -84,6 +84,28 @@ def _win_screen():
     ctypes, _ = _win()
     u = ctypes.windll.user32
     w, h = u.GetSystemMetrics(0), u.GetSystemMetrics(1)
+
+    # GetSystemMetrics lies to a process Windows considers DPI-unaware: on a 1920x1080 laptop
+    # at 150% it answers 1280x720. The wallpaper was then drawn at 1280x720 and stretched back
+    # up by Windows, which looks soft on a screen that could have had every pixel. Seen on a
+    # real laptop; the log line said "1280x720" on a 1080p screen, which is what gave it away.
+    #
+    # SetProcessDpiAwareness above cannot always fix it: awareness is decided by the
+    # executable's manifest before any of our code runs, and the call then fails silently.
+    # GetDeviceCaps on the desktop device context reports true physical pixels whatever the
+    # process's awareness, so ask it too and believe the larger answer.
+    try:
+        dc = u.GetDC(0)
+        if dc:
+            g = ctypes.windll.gdi32
+            real_w = g.GetDeviceCaps(dc, 118)    # DESKTOPHORZRES
+            real_h = g.GetDeviceCaps(dc, 117)    # DESKTOPVERTRES
+            u.ReleaseDC(0, dc)
+            if real_w > w and real_h > h:
+                w, h = real_w, real_h
+    except (AttributeError, OSError):
+        pass
+
     try:
         scale = u.GetDpiForSystem() / 96
     except AttributeError:

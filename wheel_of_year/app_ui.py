@@ -166,6 +166,15 @@ class TodayPage(QWidget):
         return "No wallpaper has been drawn yet."
 
     def timer_state(self):
+        """When the wallpaper is next due to redraw itself, asked of whatever schedules it.
+
+        Windows and Linux schedule it in completely different ways, and for a long time this
+        asked systemd on both - so on Windows the page simply said "Could not ask about the
+        daily timer", which is true, useless, and looks like something is broken when nothing
+        is. Seen on a Windows laptop with the task registered and working perfectly.
+        """
+        if sys.platform.startswith("win"):
+            return self._task_scheduler_state()
         try:
             out = subprocess.run(["systemctl", "--user", "list-timers",
                                   "wheel-of-the-year.timer", "--no-pager", "--no-legend"],
@@ -176,6 +185,34 @@ class TodayPage(QWidget):
             return "The daily timer is not running — the wallpaper will not change on its own."
         parts = out.split()
         return f"Next automatic redraw: {' '.join(parts[:4])}"
+
+    def _task_scheduler_state(self):
+        """The same answer from Windows Task Scheduler, via schtasks.
+
+        schtasks is used rather than the PowerShell cmdlet because it is present on every
+        Windows and needs no PowerShell at all. Its output is localised, so the label is
+        matched loosely and, failing that, the task is only reported as registered - better a
+        modest true answer than a confident wrong one.
+        """
+        try:
+            out = subprocess.run(["schtasks", "/query", "/tn", "Wheel of the Year Wallpaper",
+                                  "/fo", "LIST"], capture_output=True, text=True, timeout=20,
+                                 creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        except (OSError, subprocess.SubprocessError):
+            return "Could not ask Task Scheduler about the daily task."
+        if out.returncode != 0:
+            return ("The daily task is not registered — the wallpaper will not change on its "
+                    "own. Run Install.cmd again to put it back.")
+        for line in out.stdout.splitlines():
+            if ":" not in line:
+                continue
+            name, value = line.split(":", 1)
+            if "next run" in name.strip().lower() and value.strip():
+                when = value.strip()
+                if when.upper().startswith("N/A"):
+                    break
+                return f"Next automatic redraw: {when}"
+        return "The daily task is registered. It redraws at 00:01 and when you log in."
 
     def do_redraw(self):
         """The button says "Redraw the wallpaper now", so it redraws the wallpaper now.
