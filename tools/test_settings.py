@@ -253,6 +253,55 @@ def main():
                       fell_back == rules.DEFAULTS["panel"]["auto_corners"] and note,
                       note[0] if note else "no note written")
 
+    # ---------------------------------------------------------------- windows fit the screen
+    # Both windows used to ask for 820 pixels of height outright. On a laptop at 150% display
+    # scaling, 1920x1080 is only 720 logical pixels high, so Save and Apply sat below the
+    # bottom edge of the screen with no way to reach them. Reported from a Windows laptop.
+    print("\nWindows fit on the screen they open on")
+    from PyQt6.QtCore import QRect
+    from wheel_of_year import theme
+
+    class FakeScreen:
+        def __init__(self, w, h):
+            self._r = QRect(0, 0, w, h)
+
+        def availableGeometry(self):
+            return self._r
+
+    class FakeWindow:
+        def __init__(self, screen):
+            self._screen, self.size = screen, None
+
+        def screen(self):
+            return self._screen
+
+        def resize(self, w, h):
+            self.size = (w, h)
+
+    for label, (sw, sh), asked, expect in (
+            ("a big desktop monitor", (3072, 1728), (760, 820), (760, 820)),
+            ("a 1080p laptop", (1920, 1032), (760, 820), (760, 820)),
+            ("the same laptop at 150% scaling", (1280, 672), (760, 820), (760, 592)),
+            ("a very small screen", (800, 400), (1040, 820), (740, 320)),
+    ):
+        w = FakeWindow(FakeScreen(sw, sh))
+        theme.fit_to_screen(w, *asked)
+        check(f"{label} ({sw}x{sh}): asked {asked[0]}x{asked[1]}, opens "
+              f"{w.size[0]}x{w.size[1]}",
+              w.size == expect, f"expected {expect}")
+        check(f"  and it is not taller than the screen", w.size[1] <= sh or sh < 400,
+              f"{w.size[1]} > {sh}")
+
+    # A window that has not been shown yet may report no screen of its own. It must then fall
+    # back to the primary screen rather than ignoring the limit - that is the first-open case,
+    # which is exactly when getting it wrong puts the buttons off the bottom.
+    space = QApplication.instance().primaryScreen().availableGeometry()
+    w = FakeWindow(None)
+    theme.fit_to_screen(w, 760, 820)
+    check("a window with no screen of its own falls back to the primary screen",
+          w.size[1] <= space.height() and w.size[0] <= space.width(),
+          f"{w.size} against {space.width()}x{space.height()}")
+
     print()
     if fails:
         print(f"FAILED: {len(fails)} check(s) — " + "; ".join(fails))

@@ -140,3 +140,29 @@ def stylesheet(theme=None):
                 border: 1px solid {t['rune']}; padding: 5px; }}
     QMessageBox {{ background: {t['window']}; }}
     """
+
+
+def fit_to_screen(window, width, height):
+    """Open at this size, or at whatever the screen can actually show - whichever is smaller.
+
+    Both windows used to ask for 820 pixels of height outright. That is comfortable on a large
+    desktop monitor and far too tall on a laptop: at 150% display scaling a 1920x1080 screen is
+    only 720 logical pixels high, so the bottom of the window - the Save and Apply buttons -
+    simply fell off the bottom of the screen with no way to reach them. Reported from a Windows
+    laptop, where the window opened with its buttons under the taskbar.
+
+    availableGeometry, not geometry: it already excludes the taskbar, the dock or the panel.
+    The margin leaves room for the title bar and a border. Every tab scrolls, so a shorter
+    window loses nothing but the need to scroll a little more.
+    """
+    from PyQt6.QtWidgets import QApplication
+
+    screen = window.screen()
+    if screen is None:                      # before the window is shown it may have none yet
+        app = QApplication.instance()
+        screen = app.primaryScreen() if app else None
+    if screen is not None:
+        space = screen.availableGeometry()
+        width = min(width, max(360, space.width() - 60))
+        height = min(height, max(320, space.height() - 80))
+    window.resize(width, height)

@@ -1,3 +1,3 @@
 """Wheel of the Year desktop wallpaper."""
 
-__version__ = "1.4.0-rc2"
+__version__ = "1.4.0-rc3"

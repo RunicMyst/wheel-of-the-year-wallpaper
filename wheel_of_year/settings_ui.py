@@ -21,7 +21,7 @@ from PyQt6.QtWidgets import (QApplication, QCheckBox, QColorDialog, QComboBox, Q
                              QPushButton, QScrollArea, QSlider, QSpinBox, QTabWidget,
                              QVBoxLayout, QWidget)
 
-from . import configedit
+from . import configedit, theme
 
 # Each field: (key, kind, options). The order here is the order on screen.
 #   choice  — a dropdown; options are (value in the file, what the human reads)
@@ -344,7 +344,7 @@ class Settings(QWidget):
         self.fields = {}
 
         self.setWindowTitle("Settings — Wheel of the Year")
-        self.resize(760, 820)
+        theme.fit_to_screen(self, 760, 820)
         page = QVBoxLayout(self)
         tabs = QTabWidget()
         for title, section, spec in TABS:

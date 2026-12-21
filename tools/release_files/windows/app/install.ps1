@@ -2,6 +2,28 @@
 # Registers a Task Scheduler task for the current user: daily at 00:01, catching up if the PC
 # was off, plus at log-on. No administrator rights needed.
 $ErrorActionPreference = 'Stop'
+
+# If anything below fails, say something a person can act on. rc1 stopped halfway and all it
+# showed was a .NET InvalidCastException and a stack trace - true, and no use to anyone. The
+# shortcuts are deliberately made BEFORE the wallpaper is drawn: if drawing fails because of a
+# bad setting, you still need the Settings shortcut to go and fix it. So a part-finished install
+# can leave real shortcuts standing, and the only honest thing is to say so and ask for another
+# run, which rebuilds every one of them.
+trap {
+    Write-Host ''
+    Write-Host '----------------------------------------------------------------'
+    Write-Host 'The install did not finish.'
+    Write-Host ''
+    Write-Host 'Nothing has been damaged. Your pictures and your settings are untouched.'
+    Write-Host 'Some shortcuts may be missing, and the wallpaper may not have been drawn.'
+    Write-Host 'Running Install.cmd again is safe and finishes the job.'
+    Write-Host ''
+    Write-Host 'If it stops here again, please send this, with build\log.txt:'
+    Write-Host "  $($_.Exception.Message)"
+    Write-Host "  at line $($_.InvocationInfo.ScriptLineNumber) of install.ps1"
+    Write-Host '----------------------------------------------------------------'
+    exit 1
+}
 $App    = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Pyw    = Join-Path $App 'python\pythonw.exe'
 $Script = Join-Path $App 'wheel-of-the-year.py'
@@ -137,6 +159,22 @@ Write-Host 'If you move this folder, run Install again.'
 Write-Host 'On your desktop there is now a "Wheel of the Year" folder holding Settings,'
 Write-Host 'Update Wallpaper Now, Pictures (Backgrounds, Wedges, Sabbat ring, Centre)'
 Write-Host 'and Program folder (the install itself - README, log, Install and Uninstall).'
+# A new picture is drawn every single day into build\wallpaper. Inside a folder OneDrive backs
+# up - which on Windows 11 often includes the Desktop, where people naturally put this - every
+# one of those gets uploaded. README.txt says to install elsewhere, but by the time anyone reads
+# the install output the folder is already wherever it is, so say it here where it matters.
+# It is a note, not a refusal: it is their computer and their storage.
+$sync = @($env:OneDrive, $env:OneDriveConsumer, $env:OneDriveCommercial) |
+        Where-Object { $_ -and $Root.ToLower().StartsWith($_.ToLower()) }
+if ($sync) {
+    Write-Host ''
+    Write-Host 'Worth knowing: this folder is inside OneDrive.'
+    Write-Host 'A new wallpaper picture is drawn every day, and OneDrive will upload each one.'
+    Write-Host 'Nothing is wrong, and it will work - but if you would rather it did not use your'
+    Write-Host 'storage that way, move the whole folder somewhere outside OneDrive and run'
+    Write-Host 'Install.cmd again. Your pictures and settings move with it.'
+}
+
 Write-Host ''
 Write-Host 'New in this version: "Wheel of the Year" in that folder opens an app window -'
 Write-Host 'today''s wallpaper and why it chose what it did, every picture folder and how full'

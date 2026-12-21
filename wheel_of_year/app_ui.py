@@ -339,7 +339,7 @@ class WheelApp(QMainWindow):
         super().__init__()
         self.home = Path(home)
         self.setWindowTitle("Wheel of the Year")
-        self.resize(1040, 820)
+        theme.fit_to_screen(self, 1040, 820)
         self.quitting = False
 
         body = QWidget()

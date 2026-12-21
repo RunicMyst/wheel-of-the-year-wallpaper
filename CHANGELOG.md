@@ -3,6 +3,25 @@
 Newest first. Version numbers appear in the zip name, at the top of the README, and on every
 line of `build/log.txt`, so you can always tell which copy someone is running.
 
+## 1.4.0-rc3 — 20 December 2026  (Windows test build, not a finished release)
+
+- **Fixed: the window could open with its buttons below the bottom of the screen.** Both windows
+  asked for 820 pixels of height outright. On a laptop at 150% display scaling a 1920x1080
+  screen is only 720 logical pixels high, so Save and Apply sat under the taskbar with no way to
+  reach them. They now open at the size asked for or at what the screen can show, whichever is
+  smaller. Every tab already scrolls, so nothing is lost. Found on a Windows laptop; it would
+  have happened on any small or scaled screen, Linux included.
+
+- **A failed install now says something useful.** rc1 stopped partway and showed only a .NET
+  exception and a stack trace. It now says the install did not finish, that nothing was damaged,
+  and that running `Install.cmd` again is safe and finishes the job — then the technical detail,
+  for reporting.
+
+- **It mentions OneDrive.** A new picture is drawn every day, and inside a OneDrive-backed folder
+  — which on Windows 11 often includes the Desktop — every one is uploaded. The README always
+  said to install elsewhere; by the time anyone reads that, the folder is already where it is.
+  The installer now says so at the end. It is a note, not a refusal.
+
 ## 1.4.0-rc2 — 20 December 2026  (Windows test build, not a finished release)
 
 - **Fixed: rc1's installer stopped partway with a red InvalidCastException.** Found within the
