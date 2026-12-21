@@ -3,6 +3,22 @@
 Newest first. Version numbers appear in the zip name, at the top of the README, and on every
 line of `build/log.txt`, so you can always tell which copy someone is running.
 
+## 1.4.0-rc5 — 20 December 2026  (Windows test build, not a finished release)
+
+- **Fixed: setting the wheel to "left" could draw it on the right.** The wheel slides clear of
+  the information panel rather than shrinking, and that slide was bounded only by the edges of
+  the screen — so a panel standing in its way could push it the whole width of the screen. With
+  the panel at the bottom centre, a left-hand wheel ended up hard against the right edge, and
+  the log still said "wheel left", because what it reports is the setting rather than where the
+  wheel actually went.
+
+  **A side you choose is now an instruction.** The wheel stays where you put it and the panel
+  sits beside it, or a little over it, which is what an overlay is for. "Automatic" may still
+  be nudged out of the panel's way — it is a guess rather than an instruction — but never past
+  the middle of the screen.
+
+- The installer's list of what lands in the desktop folder never mentioned the app itself.
+
 ## 1.4.0-rc4 — 20 December 2026  (Windows test build, not a finished release)
 
 rc3 installed cleanly and the app window opened on Windows for the first time. Four things came
