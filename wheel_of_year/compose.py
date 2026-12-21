@@ -400,9 +400,45 @@ def compose(photo_path, wheel_png, st, cfg, edges=None, place=None):
         # nearest point of the panel rectangle to the wheel centre
         nx = min(max(cx, px), px + panel.width); ny = min(max(cy, py), py + panel.height)
         return math.hypot(nx - cx, ny - cy) < R + gap
-    step = -4 if side == "right" else 4
-    while too_close(cx) and R < cx < W - R:
-        cx += step  # slide the wheel away from the panel; never shrink it
+    # Slide the wheel away from the panel rather than shrinking it - but never past the middle
+    # of the screen, which is the one thing it must not do. This loop used to be bounded only by
+    # the screen edges, so a panel standing in the way could push the wheel clean across to the
+    # other side: "left" was set, the wheel ended hard against the right edge, and the log still
+    # said "wheel left" because what gets logged is the setting. Reproduced at 1280x720 with
+    # layout "apart", wheel_side "left" and the panel at bottom-centre - the wheel landed 75%
+    # across. The mirror image had already happened the other way on a 3840x2160 screen.
+    #
+    # Stopping at the middle can leave the wheel closer to the panel than `gap` would like. That
+    # is a far smaller wrong than putting it on the side the person did not ask for, and the
+    # wheel is never shrunk to buy the room.
+    # When the person named the side, the wheel does not move. Full stop.
+    #
+    # This loop used to slide the wheel away from the panel bounded only by the screen edges,
+    # so a panel standing in the way could push it clean across to the other side: "left" was
+    # set and the wheel ended hard against the right edge, with the log still saying "wheel
+    # left" because what gets logged is the setting. Reproduced at 1280x720, layout "apart",
+    # side "left", panel bottom-centre: the wheel landed 75% across. The mirror of it had
+    # already happened on a 3840x2160 screen.
+    #
+    # Clamping the slide at the middle was tried and is worse than useless: the wheel ends up
+    # centred - not where it was asked to be - AND the panel still overlaps it, because half a
+    # slide clears nothing. Rendered both; the pictures settled it.
+    #
+    # Not moving at all is better on every count. The panel sits beside the wheel or a little
+    # over it, which is what an overlay is for, and the wheel keeps the place it was given. It
+    # is the same rule as never shrinking the wheel to make room: move the overlay, not the
+    # wheel.
+    #
+    # An automatic side is a guess rather than an instruction, so it may still be nudged - but
+    # never past the middle, or the guess contradicts the side that gets logged.
+    if cfg["look"]["wheel_side"] not in ("left", "right"):
+        step = -4 if side == "right" else 4
+        middle = W // 2
+        while too_close(cx) and R < cx < W - R:
+            nxt = cx + step
+            if (step < 0 and nxt < middle) or (step > 0 and nxt > middle):
+                break
+            cx = nxt
 
     shadow_a = Image.new("L", (wheel.width + 2 * gap, wheel.height + 2 * gap), 0)
     shadow_a.paste(wheel.getchannel("A"), (gap, gap))
