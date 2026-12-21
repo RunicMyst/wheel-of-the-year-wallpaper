@@ -188,9 +188,10 @@ Write-Host ''
 Write-Host 'Wheel of the Year @VERSION@'
 Write-Host 'Installed. The wallpaper now refreshes every night at 00:01 and when you log in.'
 Write-Host 'If you move this folder, run Install again.'
-Write-Host 'On your desktop there is now a "Wheel of the Year" folder holding Settings,'
-Write-Host 'Update Wallpaper Now, Pictures (Backgrounds, Wedges, Sabbat ring, Centre)'
-Write-Host 'and Program folder (the install itself - README, log, Install and Uninstall).'
+Write-Host 'On your desktop there is now a "Wheel of the Year" folder holding Wheel of the'
+Write-Host 'Year (the app itself), Settings, Update Wallpaper Now, Pictures (Backgrounds,'
+Write-Host 'Wedges, Sabbat ring, Centre) and Program folder (the install itself - README,'
+Write-Host 'log, Install and Uninstall).'
 # A new picture is drawn every single day into build\wallpaper. Inside a folder OneDrive backs
 # up - which on Windows 11 often includes the Desktop, where people naturally put this - every
 # one of those gets uploaded. README.txt says to install elsewhere, but by the time anyone reads

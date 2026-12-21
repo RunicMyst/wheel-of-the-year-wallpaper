@@ -85,27 +85,16 @@ def _win_screen():
     u = ctypes.windll.user32
     w, h = u.GetSystemMetrics(0), u.GetSystemMetrics(1)
 
-    # GetSystemMetrics lies to a process Windows considers DPI-unaware: on a 1920x1080 laptop
-    # at 150% it answers 1280x720. The wallpaper was then drawn at 1280x720 and stretched back
-    # up by Windows, which looks soft on a screen that could have had every pixel. Seen on a
-    # real laptop; the log line said "1280x720" on a 1080p screen, which is what gave it away.
+    # A note for whoever meets this next. rc4 added a GetDeviceCaps(DESKTOPHORZRES) cross-check
+    # here, on the theory that GetSystemMetrics was lying to a DPI-unaware process: a Windows
+    # laptop logged "1280x720" and that looked like a 1080p screen at 150% scaling. It was not.
+    # That screen is 1280x720. Nothing was wrong, and the code was removed rather than left in
+    # as untested machinery against a fault nobody has had.
     #
-    # SetProcessDpiAwareness above cannot always fix it: awareness is decided by the
-    # executable's manifest before any of our code runs, and the call then fails silently.
-    # GetDeviceCaps on the desktop device context reports true physical pixels whatever the
-    # process's awareness, so ask it too and believe the larger answer.
-    try:
-        dc = u.GetDC(0)
-        if dc:
-            g = ctypes.windll.gdi32
-            real_w = g.GetDeviceCaps(dc, 118)    # DESKTOPHORZRES
-            real_h = g.GetDeviceCaps(dc, 117)    # DESKTOPVERTRES
-            u.ReleaseDC(0, dc)
-            if real_w > w and real_h > h:
-                w, h = real_w, real_h
-    except (AttributeError, OSError):
-        pass
-
+    # It may still be a real fault on a genuinely scaled screen, because SetProcessDpiAwareness
+    # above can fail silently when the executable's manifest has already fixed the awareness.
+    # If someone reports a soft or small wallpaper on a scaled display, that is where to look -
+    # and this time check the display's actual resolution before writing any of it.
     try:
         scale = u.GetDpiForSystem() / 96
     except AttributeError:
