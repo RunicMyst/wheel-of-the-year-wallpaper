@@ -27,36 +27,28 @@ Download the newest zip from the [Releases page](../../releases):
 | **Linux** (KDE Plasma or GNOME) | `Wheel of the Year - Linux vX.Y.Z.zip` | Unzip, run `./install.sh` |
 | **macOS** | not yet — [see below](#macos) | |
 
-The Windows download brings its own copy of Python, so there is nothing else to install.
+The Windows download brings everything with it — its own copy of Python, Pillow and PyQt6 — so
+there is nothing to install and nothing is fetched while it installs. That is why it is the
+larger download of the two: Qt alone is 78 MB of it.
+
 On Linux you need Python 3.11+ and Pillow (`sudo apt install python3-pil` on Kubuntu/Ubuntu).
 The app window also wants PyQt6 — `sudo apt install python3-pyqt6` on Kubuntu/Ubuntu,
-`sudo dnf install python3-pyqt6` on Fedora, `sudo pacman -S python-pyqt6` on Arch. Without it the
-wallpaper still changes every day and Settings opens `config.toml` in a text editor instead; the
-installer says so at the end.
+`sudo dnf install python3-pyqt6` on Fedora, `sudo pacman -S python-pyqt6` on Arch. The installer
+offers to run that for you. Without it the wallpaper still changes every day and Settings opens
+`config.toml` in a text editor instead.
 
-## Linux and Windows are not quite the same
+### The small print, if you like to know before you download
 
-Both versions draw the same wallpaper from the same program and read the same `config.toml`.
-They differ in one thing, and it is worth knowing before you download: **the app window is
-Linux only at the moment.**
+Both versions draw the same wallpaper from the same program, read the same `config.toml`, and
+have the same window. These are the only differences:
 
 | | Linux | Windows 10/11 |
 |---|---|---|
+| Download | about 4 MB | about 108 MB |
+| PyQt6, which the window is built from | one command from your distribution; the installer offers it | carried inside the download |
 | Redraws itself every day | systemd timer, 00:01 and at log-in | Task Scheduler, 00:01 and at log-on |
-| App window — Today, Pictures, Settings | yes, once PyQt6 is installed | **not yet** |
-| Moon in the system tray | yes | no |
-| Changing settings | the Settings page, or `config.toml` in any text editor | `config.toml` in Notepad |
-| Redrawing on demand | the Redraw button, or `./update-now.sh` | `Update Wallpaper Now.cmd` |
-| Your pictures, folders and settings | identical | identical |
-
-The reason is PyQt6, which is what the window is built from. On Linux it comes from your own
-distribution — one command, signed and updated with everything else. On Windows there is no
-such package manager to ask, so it would have to be carried inside the download, and it would
-more than triple the size of it. Teaching the Windows installer to offer to fetch PyQt6 is on
-the list; until then Windows does everything through the settings file and the scheduled task,
-and the wallpaper itself is in no way the poorer for it.
-
-The rest of this page describes the Linux app window.
+| Redrawing on demand | the Redraw button, or `./update-now.sh` | the Redraw button, or `Update Wallpaper Now` |
+| App window, tray moon, pictures, settings | the same | the same |
 
 After installing you get a **Wheel of the Year** icon on your desktop and in your menu. It opens
 one window with three pages:
@@ -73,9 +65,9 @@ Closing the window leaves the app in the system tray; quitting from the tray clo
 The desktop folder also keeps its plain shortcuts — **Pictures** and **Settings** — for when
 you would rather not open the app at all.
 
-On Windows the desktop folder holds **Settings** (which opens `config.toml` in Notepad),
-**Update Wallpaper Now**, **Pictures** and **Program folder**. There is no app icon, because
-there is no window for it to open yet.
+On Windows the same shortcuts live in a **Wheel of the Year** folder on the desktop, and the app
+is in the Start menu as well. Windows also keeps **Update Wallpaper Now** there: it redraws
+without opening anything, and it still works if PyQt6 ever fails to load.
 
 The wallpaper refreshes every night just after midnight whether the app is running, closed, or
 has never been opened, and catches up when you next switch the computer on if it was off.

@@ -37,13 +37,14 @@ try {
     $lnk.Save()
 }
 
-# A Settings shortcut with a gear icon, opening config.toml in Notepad.
+# The Settings shortcut opens the Settings window. If PyQt6 ever fails to load, settings.py
+# opens config.toml in the default text editor instead, so this shortcut always does something.
 $Root = Split-Path -Parent $App
 $ws   = New-Object -ComObject WScript.Shell
 $set  = $ws.CreateShortcut((Join-Path $Root 'Settings.lnk'))
-$set.TargetPath       = "$env:WINDIR\system32\notepad.exe"
-$set.Arguments        = "`"$(Join-Path $Root 'config.toml')`""
-$set.WorkingDirectory = $Root
+$set.TargetPath       = $Pyw
+$set.Arguments        = "`"$(Join-Path $App 'settings.py')`""
+$set.WorkingDirectory = $App
 $set.IconLocation     = Join-Path $App 'assets\icons\settings.ico'
 $set.Description      = 'Change how the Wheel of the Year wallpaper looks'
 $set.Save()
@@ -54,9 +55,30 @@ New-Item -ItemType Directory -Path $Folder -Force | Out-Null
 
 $d = $ws.CreateShortcut((Join-Path $Folder 'Settings.lnk'))
 $d.TargetPath = $set.TargetPath; $d.Arguments = $set.Arguments
-$d.WorkingDirectory = $Root; $d.IconLocation = $set.IconLocation
+$d.WorkingDirectory = $App; $d.IconLocation = $set.IconLocation
 $d.Description = $set.Description
 $d.Save()
+
+# The app itself: Today, Pictures and Settings in one window, with a moon in the system tray.
+# Earlier versions had no window on Windows at all, because PyQt6 was not bundled; it is now.
+# pythonw.exe, not python.exe, so no black console window sits behind it.
+$app = $ws.CreateShortcut((Join-Path $Folder 'Wheel of the Year.lnk'))
+$app.TargetPath       = $Pyw
+$app.Arguments        = "`"$(Join-Path $App 'app.py')`""
+$app.WorkingDirectory = $App
+$app.IconLocation     = Join-Path $App 'assets\icons\moon.ico'
+$app.Description      = "Today's wallpaper, your pictures and every setting, in one window"
+$app.Save()
+
+# And in the Start menu, so it can be found by typing its name - the Windows equivalent of the
+# menu entry the Linux installer writes.
+$Programs = Join-Path ([Environment]::GetFolderPath('Programs')) 'Wheel of the Year'
+New-Item -ItemType Directory -Path $Programs -Force | Out-Null
+$m = $ws.CreateShortcut((Join-Path $Programs 'Wheel of the Year.lnk'))
+$m.TargetPath = $app.TargetPath; $m.Arguments = $app.Arguments
+$m.WorkingDirectory = $App; $m.IconLocation = $app.IconLocation
+$m.Description = $app.Description
+$m.Save()
 
 $upd = $ws.CreateShortcut((Join-Path $Folder 'Update Wallpaper Now.lnk'))
 $upd.TargetPath       = Join-Path $Root 'Update Wallpaper Now.cmd'
@@ -112,6 +134,8 @@ Write-Host 'On your desktop there is now a "Wheel of the Year" folder holding Se
 Write-Host 'Update Wallpaper Now, Pictures (Backgrounds, Wedges, Sabbat ring, Centre)'
 Write-Host 'and Program folder (the install itself - README, log, Install and Uninstall).'
 Write-Host ''
-Write-Host 'One difference from the Linux version, so you are not left looking for it: there'
-Write-Host 'is no app window on Windows yet. Settings opens config.toml in Notepad, and'
-Write-Host '"Update Wallpaper Now" is how you redraw straight away. README.txt says why.'
+Write-Host 'New in this version: "Wheel of the Year" in that folder opens an app window -'
+Write-Host 'today''s wallpaper and why it chose what it did, every picture folder and how full'
+Write-Host 'it is, and all the settings with dropdowns and colour pickers instead of typing.'
+Write-Host 'Closing the window leaves a moon in the system tray; quit from there to close it.'
+Write-Host 'Settings and Update Wallpaper Now still work on their own, as before.'

@@ -20,26 +20,26 @@ Everything it needs is inside this folder. You don't need to install Python or a
 else, and it never needs administrator rights.
 
 
-HOW THE WINDOWS VERSION DIFFERS FROM THE LINUX ONE
---------------------------------------------------
-Both versions draw the same wallpaper from the same program and read the same settings file.
-One thing is only on Linux: the app window - a window with Today, Pictures and Settings pages
-and a moon in the system tray. There is no such window on Windows yet.
+NEW IN THIS VERSION: THE APP WINDOW
+----------------------------------
+Until now Windows had no app window - only the settings file and the scheduled task. It has
+one now, and it is the same window the Linux version has:
 
-Why: the window is built with PyQt6. On Linux that comes from the system's own package
-manager, one command, so the installer can simply offer it. Windows has no such place to ask,
-so it would have to be carried inside this download - and it would more than triple the size
-of it. Teaching Install.cmd to offer to fetch it is on the list.
+  Today      the wallpaper on your screen, what it chose and why, when the next redraw is
+             due, and a button to redraw it straight away
+  Pictures   every folder and how full it is, with a warning about days in the year ahead
+             that have no picture at all. Drag pictures in, or move them between months.
+  Settings   everything in config.toml, with dropdowns, sliders and colour pickers instead
+             of typing. Apply saves it and redraws the wallpaper there and then.
 
-Nothing about the wallpaper itself is missing. On Windows:
+Open it from "Wheel of the Year" in the desktop folder, or type its name in the Start menu.
+Closing the window leaves a moon in the system tray; quit from the tray to close it properly.
 
-  Change a setting     Settings on your desktop opens config.toml in Notepad (see SETTINGS)
-  Redraw it now        double-click "Update Wallpaper Now"
-  Every day            Task Scheduler redraws it at 00:01 and whenever you log on
-  Your pictures        exactly the same folders, used in exactly the same way
-
-If you have read about the app window somewhere - the project page, the changelog, a friend
-on Linux - that is what it is and why you don't have it.
+This is why the download is larger than it used to be. The window is built with PyQt6, and
+Windows has no package manager to fetch it from, so it rides along inside this folder - Qt
+itself is 78 MB of it. Nothing is downloaded while it installs, and nothing needs the
+internet afterwards. Settings and Update Wallpaper Now still work on their own, exactly as
+before, so nothing you were used to has been taken away.
 
 
 macOS is not supported yet. Most of the program would work as it is; the Mac-specific parts
@@ -60,9 +60,10 @@ INSTALL
 
    A black window opens for a few seconds, draws today's wallpaper and sets it.
    Press any key to close it. A folder called "Wheel of the Year" appears on your desktop
-   holding Settings, Update Wallpaper Now, Program folder (the install itself - README, log,
-   Install and Uninstall), and Pictures, which opens onto all four picture folders:
-   Backgrounds, Wedges, Sabbat ring and Centre.
+   holding Wheel of the Year (the app window), Settings, Update Wallpaper Now, Program folder
+   (the install itself - README, log, Install and Uninstall), and Pictures, which opens onto
+   all four picture folders: Backgrounds, Wedges, Sabbat ring and Centre. The app is in the
+   Start menu too.
 
    If Windows shows "Windows protected your PC", click "More info" then "Run anyway".
    This appears for any file downloaded from the internet that isn't from a big company.
@@ -108,8 +109,16 @@ After adding pictures you don't have to wait until tomorrow: double-click
 
 SETTINGS
 --------
-Double-click Settings in the "Wheel of the Year" folder on your desktop. It opens the
-settings file in Notepad. Change a value, save the file, then double-click "Update Wallpaper Now.cmd".
+Easiest is the Settings page of the app window: dropdowns, sliders and colour pickers, and
+Apply redraws the wallpaper as soon as you save.
+
+Settings in the "Wheel of the Year" folder opens that same page on its own, without the rest
+of the app.
+
+Everything in it is also just a line in config.toml, if you would rather type. That file is in
+the Program folder: open it in Notepad, change a value, save, then double-click "Update
+Wallpaper Now". The settings are the same either way; what follows describes the file, and
+each line in it has its explanation written beside it.
 
 Nothing you type can break it: if a setting isn't understood, the program uses the default,
 carries on, and writes a note in build\log.txt saying what it didn't understand.

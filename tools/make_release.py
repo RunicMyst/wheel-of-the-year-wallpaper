@@ -33,6 +33,10 @@ RUNTIME = ["__init__.py", "__main__.py", "app_ui.py", "astro.py", "calendar.py",
            "moonlight.py", "settings_ui.py", "theme.py", "wheel.py"]
 SLOTS = ["Samhain-Yule", "Yule-Imbolc", "Ostara-Beltane", "Litha-Lughnasadh"]
 PY_SERIES = "3.13"
+# Everything the Windows build carries inside it, because Windows has no package manager to ask.
+# pillow draws the wallpaper; the three PyQt6 wheels are the app window, the tray icon and the
+# Settings pages. PyQt6-Qt6 is Qt itself and is most of the download's size.
+WIN_WHEELS = ["pillow", "PyQt6", "PyQt6-Qt6", "PyQt6_sip"]
 PICS = {".jpg", ".jpeg", ".png", ".webp"}
 
 
@@ -114,8 +118,67 @@ def download(url, name):
     return f
 
 
+def pypi_wheel(pkg, minor):
+    """The Windows x64 wheel for this package that the bundled Python can load.
+
+    Three shapes turn up here and all three are needed. Pillow builds one wheel per Python
+    version (cp313-cp313). PyQt6 builds a single stable-ABI wheel for 3.10 and up
+    (cp310-abi3), which a later Python loads quite happily. PyQt6-Qt6 holds no Python code
+    at all - it is Qt - so it is tagged py3-none. Preferring them in that order means an
+    exact build is taken when one exists and a compatible one when it does not.
+    """
+    meta = json.loads(urllib.request.urlopen(f"https://pypi.org/pypi/{pkg}/json", timeout=60).read())
+    exact, compatible = f"cp3{minor}", {f"cp3{m}" for m in range(10, minor + 1)}
+    best = None
+    for u in meta["urls"]:
+        if not u["filename"].endswith("-win_amd64.whl"):
+            continue
+        py_tag, abi = u["filename"][: -len("-win_amd64.whl")].split("-")[-2:]
+        if py_tag == exact and abi == exact:
+            rank = 0
+        elif abi == "abi3" and py_tag in compatible:
+            rank = 1
+        elif abi == "none" and py_tag in ("py3", "py2.py3"):
+            rank = 2
+        else:
+            continue
+        if best is None or rank < best[0]:
+            best = (rank, u)
+    if best is None:
+        raise SystemExit(f"tools/make_release.py: no Windows wheel for {pkg} on Python 3.{minor} "
+                         f"- check https://pypi.org/project/{pkg}/#files")
+    return best[1]
+
+
+def check_windows_bundle(py):
+    """Fail the build if a wheel went in wrong, rather than shipping a folder that cannot run.
+
+    This cannot prove the program runs - that needs a Windows machine - but it does prove every
+    piece is present and in the place the import will look for it.
+    """
+    site = py / "Lib" / "site-packages"
+    needed = [
+        site / "PIL" / "Image.py",
+        site / "PyQt6" / "QtWidgets.pyd",       # the window
+        site / "PyQt6" / "QtNetwork.pyd",       # the single-instance guard
+        site / "PyQt6" / "Qt6" / "bin" / "Qt6Widgets.dll",
+        site / "PyQt6" / "Qt6" / "plugins" / "platforms" / "qwindows.dll",   # no window without it
+    ]
+    missing = [str(f.relative_to(py)) for f in needed if not f.exists()]
+    # PyQt6_sip, without which nothing imports at all. Unlike the abi3 modules beside it this
+    # one is built per Python version, so its name carries the tag: sip.cp313-win_amd64.pyd.
+    if not list((site / "PyQt6").glob("sip*.pyd")):
+        missing.append("Lib/site-packages/PyQt6/sip*.pyd")
+    if missing:
+        raise SystemExit("tools/make_release.py: the Windows bundle is incomplete, these are "
+                         "missing:\n  " + "\n  ".join(missing))
+    pth = next(py.glob("python*._pth")).read_text()
+    if "Lib\\site-packages" not in pth:
+        raise SystemExit("tools/make_release.py: site-packages is not on the bundled Python's path")
+
+
 def windows_python(app):
-    """Embeddable CPython for Windows x64 + Pillow, unpacked into app/python."""
+    """Embeddable CPython for Windows x64, with Pillow and PyQt6, unpacked into app/python."""
     listing = urllib.request.urlopen("https://www.python.org/ftp/python/", timeout=60).read().decode()
     versions = sorted({tuple(map(int, v.split("."))) for v in re.findall(rf'href="({re.escape(PY_SERIES)}\.\d+)/"', listing)},
                       reverse=True)
@@ -127,20 +190,21 @@ def windows_python(app):
             break
         except Exception:
             continue
-    tag = "cp" + PY_SERIES.replace(".", "")
-    meta = json.loads(urllib.request.urlopen("https://pypi.org/pypi/pillow/json", timeout=60).read())
-    wheel = next(u for u in meta["urls"] if u["filename"].endswith(f"{tag}-{tag}-win_amd64.whl"))
-    whl = download(wheel["url"], wheel["filename"])
+    minor = int(PY_SERIES.split(".")[1])
+    wheels = [pypi_wheel(pkg, minor) for pkg in WIN_WHEELS]
 
     py = app / "python"
     if py.exists():
         shutil.rmtree(py)
     zipfile.ZipFile(embed).extractall(py)
     site = py / "Lib" / "site-packages"
-    zipfile.ZipFile(whl).extractall(site)
     pth = next(py.glob("python*._pth"))
     pth.write_text(pth.read_text().rstrip() + "\nLib\\site-packages\n")
-    print(f"bundled Python {ver} + {wheel['filename']}")
+    print(f"bundled Python {ver}")
+    for w in wheels:
+        zipfile.ZipFile(download(w["url"], w["filename"])).extractall(site)
+        print(f"  + {w['filename']}  ({w['size'] / 1e6:.1f} MB)")
+    check_windows_bundle(py)
 
 
 def make_zip(kind, dest):

@@ -17,7 +17,7 @@ function Remove-WotyDesktopFolder {
         if (Test-Path $f -PathType Leaf) { Remove-Item $f -Force }
     }
     foreach ($n in @('Settings.lnk', 'Update Wallpaper Now.lnk', 'Program folder.lnk',
-                     'Pictures.lnk')) {
+                     'Pictures.lnk', 'Wheel of the Year.lnk')) {
         $f = Join-Path $Folder $n
         if (Test-Path $f -PathType Leaf) { Remove-Item $f -Force }
     }
@@ -41,6 +41,15 @@ $Settings = Join-Path (Split-Path -Parent $PSScriptRoot) 'Settings.lnk'
 if (Test-Path $Settings) { Remove-Item $Settings -Force }
 
 Remove-WotyDesktopFolder -Folder (Join-Path ([Environment]::GetFolderPath('Desktop')) 'Wheel of the Year')
+
+# The Start menu entry, and its folder if nothing else was put in it.
+$Programs = Join-Path ([Environment]::GetFolderPath('Programs')) 'Wheel of the Year'
+$m = Join-Path $Programs 'Wheel of the Year.lnk'
+if (Test-Path $m -PathType Leaf) { Remove-Item $m -Force }
+if (Test-Path $Programs -PathType Container) {
+    $left = @(Get-ChildItem -LiteralPath $Programs -Force | Where-Object { $_.Name -ne 'desktop.ini' })
+    if ($left.Count -eq 0) { Remove-Item $Programs -Recurse -Force }
+}
 
 foreach ($n in @('Wheel of the Year Settings.lnk', 'Wheel of the Year Update Now.lnk')) {
     $f = Join-Path ([Environment]::GetFolderPath('Desktop')) $n
