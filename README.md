@@ -34,6 +34,30 @@ The app window also wants PyQt6 — `sudo apt install python3-pyqt6` on Kubuntu/
 wallpaper still changes every day and Settings opens `config.toml` in a text editor instead; the
 installer says so at the end.
 
+## Linux and Windows are not quite the same
+
+Both versions draw the same wallpaper from the same program and read the same `config.toml`.
+They differ in one thing, and it is worth knowing before you download: **the app window is
+Linux only at the moment.**
+
+| | Linux | Windows 10/11 |
+|---|---|---|
+| Redraws itself every day | systemd timer, 00:01 and at log-in | Task Scheduler, 00:01 and at log-on |
+| App window — Today, Pictures, Settings | yes, once PyQt6 is installed | **not yet** |
+| Moon in the system tray | yes | no |
+| Changing settings | the Settings page, or `config.toml` in any text editor | `config.toml` in Notepad |
+| Redrawing on demand | the Redraw button, or `./update-now.sh` | `Update Wallpaper Now.cmd` |
+| Your pictures, folders and settings | identical | identical |
+
+The reason is PyQt6, which is what the window is built from. On Linux it comes from your own
+distribution — one command, signed and updated with everything else. On Windows there is no
+such package manager to ask, so it would have to be carried inside the download, and it would
+more than triple the size of it. Teaching the Windows installer to offer to fetch PyQt6 is on
+the list; until then Windows does everything through the settings file and the scheduled task,
+and the wallpaper itself is in no way the poorer for it.
+
+The rest of this page describes the Linux app window.
+
 After installing you get a **Wheel of the Year** icon on your desktop and in your menu. It opens
 one window with three pages:
 
@@ -47,8 +71,11 @@ one window with three pages:
 
 Closing the window leaves the app in the system tray; quitting from the tray closes it properly.
 The desktop folder also keeps its plain shortcuts — **Pictures** and **Settings** — for when
-you would rather not open the app at all. On Windows there is no app window yet, so the folder
-keeps **Update Wallpaper Now** there instead, and that is how you redraw.
+you would rather not open the app at all.
+
+On Windows the desktop folder holds **Settings** (which opens `config.toml` in Notepad),
+**Update Wallpaper Now**, **Pictures** and **Program folder**. There is no app icon, because
+there is no window for it to open yet.
 
 The wallpaper refreshes every night just after midnight whether the app is running, closed, or
 has never been opened, and catches up when you next switch the computer on if it was off.

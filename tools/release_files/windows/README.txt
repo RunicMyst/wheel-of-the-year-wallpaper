@@ -20,6 +20,28 @@ Everything it needs is inside this folder. You don't need to install Python or a
 else, and it never needs administrator rights.
 
 
+HOW THE WINDOWS VERSION DIFFERS FROM THE LINUX ONE
+--------------------------------------------------
+Both versions draw the same wallpaper from the same program and read the same settings file.
+One thing is only on Linux: the app window - a window with Today, Pictures and Settings pages
+and a moon in the system tray. There is no such window on Windows yet.
+
+Why: the window is built with PyQt6. On Linux that comes from the system's own package
+manager, one command, so the installer can simply offer it. Windows has no such place to ask,
+so it would have to be carried inside this download - and it would more than triple the size
+of it. Teaching Install.cmd to offer to fetch it is on the list.
+
+Nothing about the wallpaper itself is missing. On Windows:
+
+  Change a setting     Settings on your desktop opens config.toml in Notepad (see SETTINGS)
+  Redraw it now        double-click "Update Wallpaper Now"
+  Every day            Task Scheduler redraws it at 00:01 and whenever you log on
+  Your pictures        exactly the same folders, used in exactly the same way
+
+If you have read about the app window somewhere - the project page, the changelog, a friend
+on Linux - that is what it is and why you don't have it.
+
+
 macOS is not supported yet. Most of the program would work as it is; the Mac-specific parts
 (setting the wallpaper, screen size, the daily schedule) still need writing and, more to the
 point, testing. If you use a Mac and would be willing to test it, please get in touch.
