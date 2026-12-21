@@ -3,6 +3,40 @@
 Newest first. Version numbers appear in the zip name, at the top of the README, and on every
 line of `build/log.txt`, so you can always tell which copy someone is running.
 
+## 1.4.0-rc1 — 20 December 2026  (Windows test build, not a finished release)
+
+**This one is for Windows, and it has not been run on Windows.** It is published as a
+pre-release so that it can be tested before anyone is offered it as the current version. If you
+have found it by accident, the finished version is 1.3.0.
+
+- **Windows gets the app window.** Until now Windows had only the settings file and the
+  scheduled task: there was no window, because PyQt6 — what the window is built from — was not
+  in the download. It is now, along with Qt itself, so Windows gets the same three pages Linux
+  has (Today, Pictures, Settings) and the same moon in the system tray.
+
+  Nothing is fetched while it installs and nothing needs the internet afterwards. The whole
+  thing rides inside the folder, the way Python and Pillow already did.
+
+  **The download is much larger because of it: about 4 MB before, about 108 MB now.** Qt is
+  78 MB of that. There is no way to have the window without carrying Qt, and no package manager
+  on Windows to fetch it from, so this is the trade: a bigger download once, and a window.
+
+  Settings now opens the Settings page rather than Notepad, the same as on Linux. **Update
+  Wallpaper Now stays** — it redraws without opening anything, and it still works if the window
+  ever will not. Nothing that worked before has been taken away.
+
+  If anything about the window is wrong, the wallpaper itself is unaffected: the part that draws
+  it never loads PyQt6 at all.
+
+- **Fixed on Windows: the installer showed you a line from a previous day.** It printed the last
+  three lines of the log after drawing, but a normal run writes two — so the third always came
+  from an earlier run. The same fault was found and fixed on Linux for 1.3.0; nobody had looked
+  at the Windows side. It now prints only the lines this install actually added.
+
+- **Said plainly in both READMEs and on the project page: what each platform does and does not
+  have.** The difference between Windows and Linux had never been written down anywhere a
+  Windows user would read it.
+
 ## 1.3.0 — 20 December 2026
 
 - **Backgrounds can now follow the months, not only the Sabbats.** `backgrounds/` gains a folder

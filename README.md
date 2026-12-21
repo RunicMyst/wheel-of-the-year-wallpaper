@@ -39,8 +39,15 @@ offers to run that for you. Without it the wallpaper still changes every day and
 
 ### The small print, if you like to know before you download
 
-Both versions draw the same wallpaper from the same program, read the same `config.toml`, and
-have the same window. These are the only differences:
+Both versions draw the same wallpaper from the same program and read the same `config.toml`.
+
+**The app window on Windows is brand new and still being tested.** It is in `1.4.0-rc1`, a
+pre-release, which is deliberately not the download above. In **1.3.0, the current version,
+Windows has no app window**: Settings opens `config.toml` in Notepad, and `Update Wallpaper Now`
+is how you redraw. If you are on Windows and would be willing to test the window, please open an
+issue — one tester is all it needs.
+
+The table is how the two compare once 1.4.0 is finished:
 
 | | Linux | Windows 10/11 |
 |---|---|---|
@@ -65,8 +72,8 @@ Closing the window leaves the app in the system tray; quitting from the tray clo
 The desktop folder also keeps its plain shortcuts — **Pictures** and **Settings** — for when
 you would rather not open the app at all.
 
-On Windows the same shortcuts live in a **Wheel of the Year** folder on the desktop, and the app
-is in the Start menu as well. Windows also keeps **Update Wallpaper Now** there: it redraws
+On Windows (from 1.4.0) the same shortcuts live in a **Wheel of the Year** folder on the desktop,
+and the app is in the Start menu as well. Windows also keeps **Update Wallpaper Now** there: it redraws
 without opening anything, and it still works if PyQt6 ever fails to load.
 
 The wallpaper refreshes every night just after midnight whether the app is running, closed, or
