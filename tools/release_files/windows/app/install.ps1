@@ -94,10 +94,16 @@ foreach ($old in @('Wheel of the Year Settings.lnk', 'Wheel of the Year Update N
     if (Test-Path $f) { Remove-Item $f }
 }
 
+# Count the log before drawing, so what we print afterwards is this install's own lines and
+# not last night's. A normal run writes two: the picture it drew, and "wallpaper set". Asking
+# for the last three therefore showed a line from a previous day on every upgrade.
+$log = Join-Path (Split-Path -Parent $App) 'build\log.txt'
+$was = 0
+if (Test-Path $log) { $was = @(Get-Content $log).Count }
+
 Write-Host 'Drawing today''s wallpaper...'
 Start-Process -FilePath $Pyw -ArgumentList "`"$Script`"" -WorkingDirectory $App -Wait
-$log = Join-Path (Split-Path -Parent $App) 'build\log.txt'
-if (Test-Path $log) { Get-Content $log -Tail 3 }
+if (Test-Path $log) { Get-Content $log | Select-Object -Skip $was }
 Write-Host ''
 Write-Host 'Wheel of the Year @VERSION@'
 Write-Host 'Installed. The wallpaper now refreshes every night at 00:01 and when you log in.'
@@ -105,3 +111,7 @@ Write-Host 'If you move this folder, run Install again.'
 Write-Host 'On your desktop there is now a "Wheel of the Year" folder holding Settings,'
 Write-Host 'Update Wallpaper Now, Pictures (Backgrounds, Wedges, Sabbat ring, Centre)'
 Write-Host 'and Program folder (the install itself - README, log, Install and Uninstall).'
+Write-Host ''
+Write-Host 'One difference from the Linux version, so you are not left looking for it: there'
+Write-Host 'is no app window on Windows yet. Settings opens config.toml in Notepad, and'
+Write-Host '"Update Wallpaper Now" is how you redraw straight away. README.txt says why.'
