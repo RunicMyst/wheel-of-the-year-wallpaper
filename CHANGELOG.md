@@ -3,6 +3,22 @@
 Newest first. Version numbers appear in the zip name, at the top of the README, and on every
 line of `build/log.txt`, so you can always tell which copy someone is running.
 
+## 1.4.0-rc2 — 20 December 2026  (Windows test build, not a finished release)
+
+- **Fixed: rc1's installer stopped partway with a red InvalidCastException.** Found within the
+  hour by the first person ever to run it on Windows.
+
+  The new shortcut was built in a variable called `$app`, and the install folder was already in
+  `$App`. **PowerShell variable names are case-insensitive, so those are one variable**: making
+  the shortcut destroyed the folder path, and the next line but one threw. Renamed to `$win`.
+
+  `tools/test_windows_scripts.py` is new and refuses that outright, along with any variable read
+  but never assigned. It runs here, without PowerShell, because there is no Windows machine to
+  run the real thing on - which is exactly how rc1 got out.
+
+  If you installed rc1: unzip rc2 over the same folder and run `Install.cmd` again. Re-running
+  is safe, and it finishes what rc1 left half-done.
+
 ## 1.4.0-rc1 — 20 December 2026  (Windows test build, not a finished release)
 
 **This one is for Windows, and it has not been run on Windows.** It is published as a

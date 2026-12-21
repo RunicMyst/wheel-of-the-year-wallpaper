@@ -62,22 +62,26 @@ $d.Save()
 # The app itself: Today, Pictures and Settings in one window, with a moon in the system tray.
 # Earlier versions had no window on Windows at all, because PyQt6 was not bundled; it is now.
 # pythonw.exe, not python.exe, so no black console window sits behind it.
-$app = $ws.CreateShortcut((Join-Path $Folder 'Wheel of the Year.lnk'))
-$app.TargetPath       = $Pyw
-$app.Arguments        = "`"$(Join-Path $App 'app.py')`""
-$app.WorkingDirectory = $App
-$app.IconLocation     = Join-Path $App 'assets\icons\moon.ico'
-$app.Description      = "Today's wallpaper, your pictures and every setting, in one window"
-$app.Save()
+#
+# $win, not $app: PowerShell variable names are case-insensitive, so $app and $App are one
+# variable. Calling it $app overwrote $App - the install folder - with a COM object, and the
+# install died three lines later. tools/test_windows_scripts.py now refuses that outright.
+$win = $ws.CreateShortcut((Join-Path $Folder 'Wheel of the Year.lnk'))
+$win.TargetPath       = $Pyw
+$win.Arguments        = "`"$(Join-Path $App 'app.py')`""
+$win.WorkingDirectory = $App
+$win.IconLocation     = Join-Path $App 'assets\icons\moon.ico'
+$win.Description      = "Today's wallpaper, your pictures and every setting, in one window"
+$win.Save()
 
 # And in the Start menu, so it can be found by typing its name - the Windows equivalent of the
 # menu entry the Linux installer writes.
 $Programs = Join-Path ([Environment]::GetFolderPath('Programs')) 'Wheel of the Year'
 New-Item -ItemType Directory -Path $Programs -Force | Out-Null
 $m = $ws.CreateShortcut((Join-Path $Programs 'Wheel of the Year.lnk'))
-$m.TargetPath = $app.TargetPath; $m.Arguments = $app.Arguments
-$m.WorkingDirectory = $App; $m.IconLocation = $app.IconLocation
-$m.Description = $app.Description
+$m.TargetPath = $win.TargetPath; $m.Arguments = $win.Arguments
+$m.WorkingDirectory = $App; $m.IconLocation = $win.IconLocation
+$m.Description = $win.Description
 $m.Save()
 
 $upd = $ws.CreateShortcut((Join-Path $Folder 'Update Wallpaper Now.lnk'))
