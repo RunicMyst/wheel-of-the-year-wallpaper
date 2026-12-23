@@ -184,10 +184,22 @@ northern seasons, because they are painted on the wheel.
 
 UPDATING TO A NEWER VERSION
 ---------------------------
-Unzip the new version over the old folder (choose "Replace the files in the destination")
-and double-click Install.cmd again. Your photos and your settings are kept - only the program
-inside the "app" folder is replaced. The file config.default.toml always shows the current
-defaults, in case a new setting has appeared.
+The tidiest way is to unzip the new version ON TOP of the folder you already have, choosing
+"Replace the files in the destination", then double-click Install.cmd again. Your photos and
+your settings stay where they are and only the program inside "app" is replaced.
+
+WATCH THE FOLDER WINDOWS SUGGESTS. The download is named after its version, so when you
+choose "Extract All..." the folder Windows offers is named after that zip - and extracting
+there puts the new copy NEXT TO the old one instead of on top of it. Change the destination
+to the folder you already have.
+
+If that happens anyway, nothing is lost. Install.cmd notices that the version you were
+running lives somewhere else, brings your settings across for you, and tells you where the
+old folder is. YOUR PICTURES ARE NOT MOVED - they stay in the old folder, so move them over
+yourself before deleting it, or they will not be used.
+
+The file config.default.toml always shows the current defaults, in case a new setting has
+appeared.
 
 
 REMOVE

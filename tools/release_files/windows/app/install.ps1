@@ -65,9 +65,49 @@ if ($App.ToLower().StartsWith($TempDir.ToLower()) -or $App -match '\.zip') {
 }
 
 # First install: start from the default settings. Later updates keep the ones you have.
+#
+# It says which of the two it did, every time. Someone updated and lost their settings, and
+# working out why afterwards meant guessing at what had been where - the zip carries no
+# config.toml at all, so nothing in an update can overwrite one that is there, which leaves
+# only "there wasn't one in this folder". Now the install tells you that while you can still
+# see it, and names the folder it looked in.
 $Root0 = Split-Path -Parent $App
-if (-not (Test-Path (Join-Path $Root0 'config.toml'))) {
-    Copy-Item (Join-Path $Root0 'config.default.toml') (Join-Path $Root0 'config.toml')
+$Settings0 = Join-Path $Root0 'config.toml'
+$CarriedFrom = $null
+if (Test-Path $Settings0) {
+    $KeptSettings = $true
+} else {
+    $KeptSettings = $false
+
+    # No settings here - but this may still be an update that landed in a new folder rather
+    # than a first install. It usually is: the download is named after its version, so when
+    # Windows offers to extract it, the folder it suggests is named after that zip, and the new
+    # copy appears BESIDE the old one instead of merging with it. Following the README to the
+    # letter still produces two installs and a fresh settings file.
+    #
+    # The scheduled task from the previous install is still registered at this point, and its
+    # action says exactly which folder that install is in. So ask it, and bring the settings
+    # across. Losing them is the surprise; keeping them is what an update is for. The old
+    # folder is left completely untouched.
+    try {
+        $prev = Get-ScheduledTask -TaskName $Name -ErrorAction SilentlyContinue
+        if ($prev -and $prev.Actions -and $prev.Actions[0].Arguments) {
+            $prevScript = $prev.Actions[0].Arguments.Trim('"', ' ')
+            if ($prevScript) {
+                $prevRoot = Split-Path -Parent (Split-Path -Parent $prevScript)
+                $prevCfg  = Join-Path $prevRoot 'config.toml'
+                if ($prevRoot -and ($prevRoot -ne $Root0) -and (Test-Path $prevCfg)) {
+                    Copy-Item $prevCfg $Settings0 -Force
+                    $KeptSettings = $true
+                    $CarriedFrom = $prevRoot
+                }
+            }
+        }
+    } catch { }   # any trouble asking: fall through to the defaults, never fail the install
+
+    if (-not $KeptSettings) {
+        Copy-Item (Join-Path $Root0 'config.default.toml') $Settings0
+    }
 }
 
 $action   = New-ScheduledTaskAction -Execute $Pyw -Argument "`"$Script`"" -WorkingDirectory $App
@@ -187,6 +227,20 @@ if (Test-Path $log) { Get-Content $log -Encoding UTF8 | Select-Object -Skip $was
 Write-Host ''
 Write-Host 'Wheel of the Year @VERSION@'
 Write-Host 'Installed. The wallpaper now refreshes every night at 00:01 and when you log in.'
+if ($CarriedFrom) {
+    Write-Host 'This is an update that landed in a new folder, so your settings were brought'
+    Write-Host 'across from the copy you already had:'
+    Write-Host "  $CarriedFrom"
+    Write-Host 'That folder is untouched. YOUR PICTURES ARE STILL IN IT - move them over, or'
+    Write-Host 'they will not be used. Once they are, the old folder can be deleted.'
+} elseif ($KeptSettings) {
+    Write-Host 'Your existing settings were kept.'
+} else {
+    Write-Host 'No settings file was here, so this started from the defaults. If you meant to'
+    Write-Host 'update an install you already had, it was somewhere else - your old settings'
+    Write-Host 'are still in that folder, in config.toml, and can be copied over this one.'
+}
+Write-Host "  settings file: $Settings0" 
 Write-Host 'If you move this folder, run Install again.'
 Write-Host 'On your desktop there is now a "Wheel of the Year" folder holding Wheel of the'
 Write-Host 'Year (the app itself), Settings, Update Wallpaper Now, Pictures (Backgrounds,'

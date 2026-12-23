@@ -3,6 +3,25 @@
 Newest first. Version numbers appear in the zip name, at the top of the README, and on every
 line of `build/log.txt`, so you can always tell which copy someone is running.
 
+## 1.4.0-rc6 — 23 December 2026  (Windows test build, not a finished release)
+
+- **Updating no longer loses your settings when the new copy lands in a new folder.** The
+  download is named after its version, so the folder Windows suggests when you extract it is
+  named after that zip — and the new copy appears *beside* the old install rather than on top
+  of it. Following the instructions to the letter still gave you two installs and a fresh
+  settings file.
+
+  The installer now notices: the scheduled task from the version you were running says which
+  folder it lives in, so your settings are brought across for you and it tells you where the
+  old folder is. **Your pictures are not moved** — they stay in the old folder, and the install
+  says so, because they would otherwise go quietly unused.
+
+- **It also says plainly which it did** — kept your settings, carried them over, or started
+  from the defaults — and names the settings file, so this never has to be worked out
+  afterwards.
+
+- The README's updating section now warns about the folder Windows suggests.
+
 ## 1.4.0-rc5 — 20 December 2026  (Windows test build, not a finished release)
 
 - **Fixed: setting the wheel to "left" could draw it on the right.** The wheel slides clear of
